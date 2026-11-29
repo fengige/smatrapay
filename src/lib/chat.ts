@@ -22,14 +22,26 @@ export function nextChatHistoryCursor(page: ChatHistoryCursor[], pageSize: numbe
   return page.length === pageSize && last ? { created_at: last.created_at, id: last.id } : undefined;
 }
 
+const STAFF_ROLES = ["admin", "vendor", "landlord", "agent", "service_provider", "moderator"];
+/** Mirrors the database chat_role: staff chat roles, or resident-only accounts. */
 export function canUseChat(roles: string[]) {
-  return roles.some((role) => (CHAT_ROLES as readonly string[]).includes(role));
+  if (roles.some((role) => (CHAT_ROLES as readonly string[]).includes(role))) return true;
+  return roles.includes("resident") && !roles.some((role) => STAFF_ROLES.includes(role));
+}
+
+/** Conversation filters that make sense for each chat role. */
+export function chatFiltersFor(roles: string[]): ChatFilter[] {
+  if (roles.includes("admin")) return ["all", "unread", "vendor", "landlord", "group", "archived"];
+  if (roles.includes("vendor")) return ["all", "unread", "resident", "group", "archived"];
+  if (roles.includes("landlord")) return ["all", "unread", "group", "archived"];
+  return ["all", "unread", "archived"];
 }
 
 export function chatRoleLabel(role: string | null | undefined) {
   if (role === "admin") return "Administrator";
   if (role === "vendor") return "Vendor";
   if (role === "landlord") return "Landlord";
+  if (role === "resident") return "Resident";
   return "Member";
 }
 
@@ -112,7 +124,7 @@ export function buildTimeline<T extends TimelineMessage>(messages: T[], now = ne
   return out;
 }
 
-export type ChatFilter = "all" | "unread" | "vendor" | "landlord" | "group" | "archived";
+export type ChatFilter = "all" | "unread" | "vendor" | "landlord" | "resident" | "group" | "archived";
 export type ConversationSummary = {
   conversation_type: string;
   title: string | null;
@@ -136,7 +148,7 @@ export function filterConversations<T extends ConversationSummary>(list: T[], fi
     .filter((c) => {
       if (filter === "unread") return c.unread_count > 0 || c.manual_unread;
       if (filter === "group") return c.conversation_type === "group";
-      if (filter === "vendor" || filter === "landlord") return c.conversation_type === "private" && c.other_role === filter;
+      if (filter === "vendor" || filter === "landlord" || filter === "resident") return c.conversation_type === "private" && c.other_role === filter;
       return true;
     })
     .filter((c) => !q || conversationName(c).toLowerCase().includes(q))

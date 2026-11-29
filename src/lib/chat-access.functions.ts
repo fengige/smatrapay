@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { setResponseHeader } from '@tanstack/react-start/server';
+import { canUseChat } from '@/lib/chat';
 
 export const getChatAccess = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
@@ -13,5 +14,5 @@ export const getChatAccess = createServerFn({ method: 'GET' })
     if (rolesResult.error || profileResult.error) throw new Error('Could not check chat access.');
     const roles = (rolesResult.data ?? []).map(r => r.role as string);
     const active = profileResult.data?.status === 'active';
-    return { userId: context.userId, roles, allowed: active && roles.some(r => ['admin','vendor','landlord'].includes(r)), reason: active ? 'ok' as const : 'suspended' as const };
+    return { userId: context.userId, roles, allowed: active && canUseChat(roles), reason: active ? 'ok' as const : 'suspended' as const };
   });

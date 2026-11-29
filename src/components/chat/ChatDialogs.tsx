@@ -50,7 +50,7 @@ function DirectoryList({ search, selected, onPick, multi }: { search: string; se
   );
 }
 
-export function NewChatDialog({ open, onOpenChange, onOpened, isAdmin }: { open: boolean; onOpenChange: (v: boolean) => void; onOpened: (id: string) => void; isAdmin: boolean }) {
+export function NewChatDialog({ open, onOpenChange, onOpened, isAdmin, chatRole }: { open: boolean; onOpenChange: (v: boolean) => void; onOpened: (id: string) => void; isAdmin: boolean; chatRole: string }) {
   const [search, setSearch] = useState("");
   const qc = useQueryClient();
   const start = useMutation({
@@ -63,7 +63,7 @@ export function NewChatDialog({ open, onOpenChange, onOpened, isAdmin }: { open:
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>New chat</DialogTitle>
-          <DialogDescription>{isAdmin ? "Search for a vendor or landlord to message." : "Start a private conversation with the administrator."}</DialogDescription>
+          <DialogDescription>{isAdmin ? "Search for a vendor or landlord to message." : chatRole === "vendor" ? "Message the administrator or one of your residents." : chatRole === "resident" ? "Message a vendor who serves your home." : "Start a private conversation with the administrator."}</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

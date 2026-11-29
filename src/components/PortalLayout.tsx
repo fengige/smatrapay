@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { navGroupsForRoles } from "@/lib/portal-nav";
 import { roleLabel } from "@/lib/portals";
 import { isResidentOnlyPortal } from "@/lib/resident-mobile";
+import { canUseChat } from "@/lib/chat";
 import { useFooterSettings } from "@/lib/use-footer-settings";
 import { ResidentAvatar } from "@/components/resident/ResidentAvatar";
 import { getResidentProfile } from "@/lib/resident-profile.functions";
@@ -279,7 +280,7 @@ export function PortalLayout({
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             {actions}
 
-            {roles.some(role => ["admin", "vendor", "landlord"].includes(role)) && <ChatMenu />}
+            {canUseChat(roles) && <ChatMenu />}
 
             {hasNotificationInbox ? (
               <NotificationsMenu queryKey={notificationQueryKey} notificationsPath={notificationsPath} />

@@ -505,6 +505,13 @@
       "when": 1795840524172,
       "tag": "0071_chat_explicit_privileges_and_member_history",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1795982065011,
+      "tag": "0072_chat_residents_vendors",
+      "breakpoints": true
     }
   ]
 }

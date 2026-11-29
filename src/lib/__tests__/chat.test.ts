@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeline, canUseChat, filterConversations, inQuietHours, messageStatus, nextChatHistoryCursor, validateChatFile } from "../chat";
+import { buildTimeline, canUseChat, chatFiltersFor, filterConversations, inQuietHours, messageStatus, nextChatHistoryCursor, validateChatFile } from "../chat";
 
 const conv = (o: Partial<Parameters<typeof filterConversations>[0][number]>) => ({
   conversation_type: "private", title: null, other_name: "A", other_role: "vendor", unread_count: 0,
@@ -16,7 +16,7 @@ describe("chat rules", () => {
     expect(canUseChat(["vendor"])).toBe(true);
     expect(canUseChat(["landlord"])).toBe(true);
     expect(canUseChat(["admin"])).toBe(true);
-    expect(canUseChat(["resident"])).toBe(false);
+    expect(canUseChat(["resident", "agent"])).toBe(false);
   });
   it("rejects files over 20 MB and unsupported types", () => {
     expect(validateChatFile({ name: "a.pdf", size: 21 * 1024 * 1024, type: "application/pdf" })).toMatch(/20 MB/);
@@ -55,5 +55,20 @@ describe("chat rules", () => {
     expect(inQuietHours("22:00", "06:00", new Date("2026-01-01T23:30:00"))).toBe(true);
     expect(inQuietHours("22:00", "06:00", new Date("2026-01-01T12:00:00"))).toBe(false);
     expect(inQuietHours(null, "06:00")).toBe(false);
+  });
+});
+
+describe("resident chat access", () => {
+  it("lets resident-only accounts chat", () => {
+    expect(canUseChat(["resident"])).toBe(true);
+    expect(canUseChat(["resident", "user"])).toBe(true);
+  });
+  it("keeps resident accounts with other unsupported staff roles out", () => {
+    expect(canUseChat(["resident", "agent"])).toBe(false);
+  });
+  it("shows vendors a Residents filter and residents no partner filters", () => {
+    expect(chatFiltersFor(["vendor"])).toContain("resident");
+    expect(chatFiltersFor(["resident"])).not.toContain("vendor");
+    expect(chatFiltersFor(["admin"])).not.toContain("resident");
   });
 });

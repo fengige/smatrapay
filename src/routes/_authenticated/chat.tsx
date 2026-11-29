@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/chat')({
   }),
   head: () => ({ meta: [
     { title: 'Instant Chat · SmatraPay' }, { name: 'description', content: 'Private property conversations, messages and shared documents in SmatraPay.' },
-    { property: 'og:title', content: 'Instant Chat · SmatraPay' }, { property: 'og:description', content: 'Secure conversations for administrators, vendors and landlords.' },
+    { property: 'og:title', content: 'Instant Chat · SmatraPay' }, { property: 'og:description', content: 'Secure conversations for administrators, vendors, landlords and residents.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   loader: () => getChatAccess(),
