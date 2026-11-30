@@ -39,3 +39,23 @@ describe("resident sidebar", () => {
     expect(group?.items.map((i) => i.to)).toEqual(["/resident/insurance", "/resident/loans", "/resident/sacco", "/resident/pay-as-you-go"]);
   });
 });
+
+describe("vendor sidebar", () => {
+  const groups = navGroupsForRoles(["vendor"]);
+  const communications = groups.find((group) => group.heading === "COMMUNICATIONS");
+  const insights = groups.find((group) => group.heading === "INSIGHTS");
+
+  it("shows Notifications under COMMUNICATIONS", () => {
+    expect(communications?.items.map((item) => item.to)).toContain("/vendor/notifications");
+    expect(communications?.items.find((item) => item.to === "/vendor/notifications")?.label).toBe("Notifications");
+  });
+
+  it("no longer lists Notifications under INSIGHTS", () => {
+    expect(insights?.items.map((item) => item.to)).not.toContain("/vendor/notifications");
+    expect(insights?.items.map((item) => item.label)).toEqual(["Reports"]);
+  });
+
+  it("keeps Instant Chat in COMMUNICATIONS", () => {
+    expect(communications?.items.map((item) => item.to)).toContain("/chat");
+  });
+});

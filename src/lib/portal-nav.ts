@@ -164,10 +164,7 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
       },
       {
         heading: "INSIGHTS",
-        items: [
-          { label: "Reports", icon: BarChart3, to: "/vendor/reports" },
-          { label: "Notifications", icon: Bell, to: "/vendor/notifications" },
-        ],
+        items: [{ label: "Reports", icon: BarChart3, to: "/vendor/reports" }],
       },
       {
         heading: "FINANCIAL SERVICES",
@@ -247,11 +244,18 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
     });
   }
 
+  const communicationItems: NavItem[] = [];
   if (canUseChat(roles)) {
-    groups.push({ heading: "COMMUNICATIONS", expandable: true, items: [
-      { label: "Instant Chat", to: "/chat", icon: MessageSquareHeart },
-      ...(roles.includes("admin") ? [{ label: "Chat Administration", to: "/admin/chat", icon: ShieldCheck }] : []),
-    ] });
+    communicationItems.push({ label: "Instant Chat", to: "/chat", icon: MessageSquareHeart });
+    if (roles.includes("admin")) {
+      communicationItems.push({ label: "Chat Administration", to: "/admin/chat", icon: ShieldCheck });
+    }
+  }
+  if (roles.includes("vendor")) {
+    communicationItems.push({ label: "Notifications", icon: Bell, to: "/vendor/notifications" });
+  }
+  if (communicationItems.length) {
+    groups.push({ heading: "COMMUNICATIONS", expandable: true, items: communicationItems });
   }
   return groups;
 }
