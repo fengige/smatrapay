@@ -250,6 +250,12 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
       communicationItems.push({ label: "Chat Administration", to: "/admin/chat", icon: ShieldCheck });
     }
   }
+  if (roles.includes("admin")) {
+    communicationItems.push({ label: "Notifications", icon: Bell, to: "/notifications" });
+  }
+  if (roles.includes("landlord")) {
+    communicationItems.push({ label: "Notifications", icon: Bell, to: "/landlord/notifications" });
+  }
   if (roles.includes("vendor")) {
     communicationItems.push({ label: "Notifications", icon: Bell, to: "/vendor/notifications" });
   }

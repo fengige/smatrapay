@@ -87,3 +87,33 @@ describe("resident sidebar notifications", () => {
     expect(support?.items.map((item) => item.label)).toEqual(["Resident Support", "Surveys & Feedback"]);
   });
 });
+
+describe("administrator sidebar notifications", () => {
+  const groups = navGroupsForRoles(["admin"]);
+  const communications = groups.find((group) => group.heading === "COMMUNICATIONS");
+
+  it("shows Notifications under COMMUNICATIONS", () => {
+    expect(communications?.items.find((item) => item.to === "/notifications")?.label).toBe("Notifications");
+  });
+
+  it("lists Notifications in no other section", () => {
+    for (const group of groups.filter((g) => g.heading !== "COMMUNICATIONS")) {
+      expect(group.items.map((item) => item.to)).not.toContain("/notifications");
+    }
+  });
+});
+
+describe("landlord sidebar notifications", () => {
+  const groups = navGroupsForRoles(["landlord"]);
+  const communications = groups.find((group) => group.heading === "COMMUNICATIONS");
+
+  it("shows Notifications under COMMUNICATIONS", () => {
+    expect(communications?.items.find((item) => item.to === "/landlord/notifications")?.label).toBe("Notifications");
+  });
+
+  it("lists Notifications in no other section", () => {
+    for (const group of groups.filter((g) => g.heading !== "COMMUNICATIONS")) {
+      expect(group.items.map((item) => item.to)).not.toContain("/landlord/notifications");
+    }
+  });
+});
