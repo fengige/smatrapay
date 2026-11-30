@@ -228,7 +228,7 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
         ],
       },
       {
-        heading: "SUPPORT & COMMUNICATION",
+        heading: "SUPPORT",
         items: [
           { label: "Resident Support", icon: Headset, to: "/resident/support" },
           { label: "Surveys & Feedback", icon: MessageSquareHeart, to: "/resident/feedback" },

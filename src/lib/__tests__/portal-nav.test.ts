@@ -59,3 +59,15 @@ describe("vendor sidebar", () => {
     expect(communications?.items.map((item) => item.to)).toContain("/chat");
   });
 });
+
+describe("resident sidebar support section", () => {
+  const headings = navGroupsForRoles(["resident"]).map((group) => group.heading);
+
+  it("is titled SUPPORT", () => {
+    expect(headings).toContain("SUPPORT");
+  });
+
+  it("does not use the old SUPPORT & COMMUNICATION title", () => {
+    expect(headings).not.toContain("SUPPORT & COMMUNICATION");
+  });
+});
