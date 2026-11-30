@@ -71,3 +71,19 @@ describe("resident sidebar support section", () => {
     expect(headings).not.toContain("SUPPORT & COMMUNICATION");
   });
 });
+
+describe("resident sidebar notifications", () => {
+  const groups = navGroupsForRoles(["resident"]);
+  const communications = groups.find((group) => group.heading === "COMMUNICATIONS");
+  const support = groups.find((group) => group.heading === "SUPPORT");
+
+  it("shows My Notifications under COMMUNICATIONS", () => {
+    expect(communications?.items.map((item) => item.to)).toContain("/resident/notifications");
+    expect(communications?.items.find((item) => item.to === "/resident/notifications")?.label).toBe("My Notifications");
+  });
+
+  it("no longer lists My Notifications under SUPPORT", () => {
+    expect(support?.items.map((item) => item.to)).not.toContain("/resident/notifications");
+    expect(support?.items.map((item) => item.label)).toEqual(["Resident Support", "Surveys & Feedback"]);
+  });
+});
