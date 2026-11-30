@@ -26,6 +26,7 @@ import { Route as AuthenticatedConfigurationsRouteImport } from './routes/_authe
 import { Route as AuthenticatedJobsRouteImport } from './routes/_authenticated/jobs'
 import { Route as AuthenticatedLandlordsRouteImport } from './routes/_authenticated/landlords'
 import { Route as AuthenticatedMeterDashboardRouteImport } from './routes/_authenticated/meter-dashboard'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPayAsYouGoRouteImport } from './routes/_authenticated/pay-as-you-go'
 import { Route as AuthenticatedPaymentHistoryRouteImport } from './routes/_authenticated/payment-history'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
@@ -57,6 +58,7 @@ import { Route as AuthenticatedConfigurationsSocialMediaRouteImport } from './ro
 import { Route as AuthenticatedLandlordBankPaymentsRouteImport } from './routes/_authenticated/landlord/bank-payments'
 import { Route as AuthenticatedLandlordConsumptionReportRouteImport } from './routes/_authenticated/landlord/consumption-report'
 import { Route as AuthenticatedLandlordDashboardRouteImport } from './routes/_authenticated/landlord/dashboard'
+import { Route as AuthenticatedLandlordNotificationsRouteImport } from './routes/_authenticated/landlord/notifications'
 import { Route as AuthenticatedLandlordPriceManagementRouteImport } from './routes/_authenticated/landlord/price-management'
 import { Route as AuthenticatedLandlordPropertiesRouteImport } from './routes/_authenticated/landlord/properties'
 import { Route as AuthenticatedLandlordPropertiesSummaryRouteImport } from './routes/_authenticated/landlord/properties-summary'
@@ -265,6 +267,12 @@ const AuthenticatedMeterDashboardRoute =
     path: '/meter-dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPayAsYouGoRoute = AuthenticatedPayAsYouGoRouteImport.update({
   id: '/pay-as-you-go',
   path: '/pay-as-you-go',
@@ -441,6 +449,12 @@ const AuthenticatedLandlordDashboardRoute =
   AuthenticatedLandlordDashboardRouteImport.update({
     id: '/landlord/dashboard',
     path: '/landlord/dashboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLandlordNotificationsRoute =
+  AuthenticatedLandlordNotificationsRouteImport.update({
+    id: '/landlord/notifications',
+    path: '/landlord/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLandlordPriceManagementRoute =
@@ -1165,6 +1179,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof AuthenticatedJobsRoute
   '/landlords': typeof AuthenticatedLandlordsRouteWithChildren
   '/meter-dashboard': typeof AuthenticatedMeterDashboardRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/pay-as-you-go': typeof AuthenticatedPayAsYouGoRoute
   '/payment-history': typeof AuthenticatedPaymentHistoryRoute
   '/pos': typeof AuthenticatedPosRoute
@@ -1194,6 +1209,7 @@ export interface FileRoutesByFullPath {
   '/landlord/bank-payments': typeof AuthenticatedLandlordBankPaymentsRoute
   '/landlord/consumption-report': typeof AuthenticatedLandlordConsumptionReportRoute
   '/landlord/dashboard': typeof AuthenticatedLandlordDashboardRoute
+  '/landlord/notifications': typeof AuthenticatedLandlordNotificationsRoute
   '/landlord/price-management': typeof AuthenticatedLandlordPriceManagementRoute
   '/landlord/properties': typeof AuthenticatedLandlordPropertiesRoute
   '/landlord/properties-summary': typeof AuthenticatedLandlordPropertiesSummaryRoute
@@ -1330,6 +1346,7 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/jobs': typeof AuthenticatedJobsRoute
   '/meter-dashboard': typeof AuthenticatedMeterDashboardRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/pay-as-you-go': typeof AuthenticatedPayAsYouGoRoute
   '/payment-history': typeof AuthenticatedPaymentHistoryRoute
   '/pos': typeof AuthenticatedPosRoute
@@ -1355,6 +1372,7 @@ export interface FileRoutesByTo {
   '/landlord/bank-payments': typeof AuthenticatedLandlordBankPaymentsRoute
   '/landlord/consumption-report': typeof AuthenticatedLandlordConsumptionReportRoute
   '/landlord/dashboard': typeof AuthenticatedLandlordDashboardRoute
+  '/landlord/notifications': typeof AuthenticatedLandlordNotificationsRoute
   '/landlord/price-management': typeof AuthenticatedLandlordPriceManagementRoute
   '/landlord/properties': typeof AuthenticatedLandlordPropertiesRoute
   '/landlord/properties-summary': typeof AuthenticatedLandlordPropertiesSummaryRoute
@@ -1495,6 +1513,7 @@ export interface FileRoutesById {
   '/_authenticated/jobs': typeof AuthenticatedJobsRoute
   '/_authenticated/landlords': typeof AuthenticatedLandlordsRouteWithChildren
   '/_authenticated/meter-dashboard': typeof AuthenticatedMeterDashboardRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/pay-as-you-go': typeof AuthenticatedPayAsYouGoRoute
   '/_authenticated/payment-history': typeof AuthenticatedPaymentHistoryRoute
   '/_authenticated/pos': typeof AuthenticatedPosRoute
@@ -1524,6 +1543,7 @@ export interface FileRoutesById {
   '/_authenticated/landlord/bank-payments': typeof AuthenticatedLandlordBankPaymentsRoute
   '/_authenticated/landlord/consumption-report': typeof AuthenticatedLandlordConsumptionReportRoute
   '/_authenticated/landlord/dashboard': typeof AuthenticatedLandlordDashboardRoute
+  '/_authenticated/landlord/notifications': typeof AuthenticatedLandlordNotificationsRoute
   '/_authenticated/landlord/price-management': typeof AuthenticatedLandlordPriceManagementRoute
   '/_authenticated/landlord/properties': typeof AuthenticatedLandlordPropertiesRoute
   '/_authenticated/landlord/properties-summary': typeof AuthenticatedLandlordPropertiesSummaryRoute
@@ -1665,6 +1685,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/landlords'
     | '/meter-dashboard'
+    | '/notifications'
     | '/pay-as-you-go'
     | '/payment-history'
     | '/pos'
@@ -1694,6 +1715,7 @@ export interface FileRouteTypes {
     | '/landlord/bank-payments'
     | '/landlord/consumption-report'
     | '/landlord/dashboard'
+    | '/landlord/notifications'
     | '/landlord/price-management'
     | '/landlord/properties'
     | '/landlord/properties-summary'
@@ -1830,6 +1852,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/jobs'
     | '/meter-dashboard'
+    | '/notifications'
     | '/pay-as-you-go'
     | '/payment-history'
     | '/pos'
@@ -1855,6 +1878,7 @@ export interface FileRouteTypes {
     | '/landlord/bank-payments'
     | '/landlord/consumption-report'
     | '/landlord/dashboard'
+    | '/landlord/notifications'
     | '/landlord/price-management'
     | '/landlord/properties'
     | '/landlord/properties-summary'
@@ -1994,6 +2018,7 @@ export interface FileRouteTypes {
     | '/_authenticated/jobs'
     | '/_authenticated/landlords'
     | '/_authenticated/meter-dashboard'
+    | '/_authenticated/notifications'
     | '/_authenticated/pay-as-you-go'
     | '/_authenticated/payment-history'
     | '/_authenticated/pos'
@@ -2023,6 +2048,7 @@ export interface FileRouteTypes {
     | '/_authenticated/landlord/bank-payments'
     | '/_authenticated/landlord/consumption-report'
     | '/_authenticated/landlord/dashboard'
+    | '/_authenticated/landlord/notifications'
     | '/_authenticated/landlord/price-management'
     | '/_authenticated/landlord/properties'
     | '/_authenticated/landlord/properties-summary'
@@ -2291,6 +2317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMeterDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pay-as-you-go': {
       id: '/_authenticated/pay-as-you-go'
       path: '/pay-as-you-go'
@@ -2506,6 +2539,13 @@ declare module '@tanstack/react-router' {
       path: '/landlord/dashboard'
       fullPath: '/landlord/dashboard'
       preLoaderRoute: typeof AuthenticatedLandlordDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/landlord/notifications': {
+      id: '/_authenticated/landlord/notifications'
+      path: '/landlord/notifications'
+      fullPath: '/landlord/notifications'
+      preLoaderRoute: typeof AuthenticatedLandlordNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/landlord/price-management': {
@@ -3509,6 +3549,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedJobsRoute: typeof AuthenticatedJobsRoute
   AuthenticatedLandlordsRoute: typeof AuthenticatedLandlordsRouteWithChildren
   AuthenticatedMeterDashboardRoute: typeof AuthenticatedMeterDashboardRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPayAsYouGoRoute: typeof AuthenticatedPayAsYouGoRoute
   AuthenticatedPaymentHistoryRoute: typeof AuthenticatedPaymentHistoryRoute
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
@@ -3531,6 +3572,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLandlordBankPaymentsRoute: typeof AuthenticatedLandlordBankPaymentsRoute
   AuthenticatedLandlordConsumptionReportRoute: typeof AuthenticatedLandlordConsumptionReportRoute
   AuthenticatedLandlordDashboardRoute: typeof AuthenticatedLandlordDashboardRoute
+  AuthenticatedLandlordNotificationsRoute: typeof AuthenticatedLandlordNotificationsRoute
   AuthenticatedLandlordPriceManagementRoute: typeof AuthenticatedLandlordPriceManagementRoute
   AuthenticatedLandlordPropertiesRoute: typeof AuthenticatedLandlordPropertiesRoute
   AuthenticatedLandlordPropertiesSummaryRoute: typeof AuthenticatedLandlordPropertiesSummaryRoute
@@ -3626,6 +3668,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedJobsRoute: AuthenticatedJobsRoute,
   AuthenticatedLandlordsRoute: AuthenticatedLandlordsRouteWithChildren,
   AuthenticatedMeterDashboardRoute: AuthenticatedMeterDashboardRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPayAsYouGoRoute: AuthenticatedPayAsYouGoRoute,
   AuthenticatedPaymentHistoryRoute: AuthenticatedPaymentHistoryRoute,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
@@ -3650,6 +3693,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLandlordConsumptionReportRoute:
     AuthenticatedLandlordConsumptionReportRoute,
   AuthenticatedLandlordDashboardRoute: AuthenticatedLandlordDashboardRoute,
+  AuthenticatedLandlordNotificationsRoute:
+    AuthenticatedLandlordNotificationsRoute,
   AuthenticatedLandlordPriceManagementRoute:
     AuthenticatedLandlordPriceManagementRoute,
   AuthenticatedLandlordPropertiesRoute: AuthenticatedLandlordPropertiesRoute,
