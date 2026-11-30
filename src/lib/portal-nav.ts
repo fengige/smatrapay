@@ -232,7 +232,6 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
         items: [
           { label: "Resident Support", icon: Headset, to: "/resident/support" },
           { label: "Surveys & Feedback", icon: MessageSquareHeart, to: "/resident/feedback" },
-          { label: "My Notifications", icon: Bell, to: "/resident/notifications" },
         ],
       },
       { heading: "ACCOUNT", items: [{ label: "My Profile", icon: UserCircle, to: "/resident/profile" }] },
@@ -253,6 +252,9 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
   }
   if (roles.includes("vendor")) {
     communicationItems.push({ label: "Notifications", icon: Bell, to: "/vendor/notifications" });
+  }
+  if (roles.includes("resident")) {
+    communicationItems.push({ label: "My Notifications", icon: Bell, to: "/resident/notifications" });
   }
   if (communicationItems.length) {
     groups.push({ heading: "COMMUNICATIONS", expandable: true, items: communicationItems });
