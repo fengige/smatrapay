@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CreditCard, Gauge, Headset, Home, MoreHorizontal, UserRound, WifiOff, Wrench } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { NotificationsMenu } from "@/components/NotificationsMenu";
+import { ResidentChatButton } from "@/components/chat/ResidentChatNotifications";
 import { ResidentAvatar } from "./ResidentAvatar";
 import { Button } from "@/components/ui/button";
 import { residentMobileTab } from "@/lib/resident-mobile";
@@ -22,6 +23,7 @@ export function ResidentMobileHeader({ title, name, photo, actions }: { title: s
       <Link to="/resident/dashboard" className="min-w-0"><img src={logo} alt="SmatraPay" className="h-6 w-auto max-w-full" /></Link>
       <div className="flex shrink-0 items-center gap-1">
         <Button asChild variant="ghost" size="icon" className="size-11"><Link to="/resident/support" aria-label="Ask Resident Support"><Headset /></Link></Button>
+        <ResidentChatButton />
         <NotificationsMenu queryKey={["resident-notifications"]} notificationsPath="/resident/notifications" mobile />
         <Button asChild variant="ghost" size="icon" className="size-11"><Link to="/resident/profile" aria-label="My Profile"><ResidentAvatar name={name} photo={photo} size="menu" /></Link></Button>
       </div>

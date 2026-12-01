@@ -7,6 +7,7 @@ import { listNotifications, markAllNotificationsRead, markNotificationRead } fro
 import { Card, Empty, residentHead, when } from "@/components/resident/ResidentUI";
 import { Button } from "@/components/ui/button";
 import { residentNotificationTarget } from "@/lib/resident-mobile";
+import { ResidentChatNotifications } from "@/components/chat/ResidentChatNotifications";
 import { useResidentConnection } from "@/components/resident/ResidentMobileChrome";
 
 export const Route = createFileRoute("/_authenticated/resident/notifications")({
@@ -31,6 +32,7 @@ function Page() {
     <DashboardShell access={access} title="My Notifications" description={q.data ? `${q.data.unread} unread` : ""}
       actions={q.data?.unread ? <Button variant="outline" className="min-h-11" disabled={!online || all.isPending || one.isPending} onClick={() => all.mutate()}>Mark all read</Button> : undefined}>
       {(one.error || all.error) && <p role="alert" className="mb-3 text-sm text-destructive">Could not mark notifications as read. Reconnect and try again.</p>}
+      <ResidentChatNotifications />
       <Card>
         {q.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading notifications…</p> : q.error ? <div role="alert"><p className="text-sm text-destructive">Could not load notifications.</p><Button variant="outline" onClick={() => void q.refetch()}>Try again</Button></div> : (q.data?.notifications ?? []).length === 0 ? <Empty>No notifications yet.</Empty> : (
           <ul className="divide-y divide-border">
