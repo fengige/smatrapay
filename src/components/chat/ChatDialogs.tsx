@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChatAvatar } from "./ChatAvatar";
 import { useOnlineUsers } from "@/hooks/use-chat";
 import {
-  attachmentUrl, chatKeys, createGroup, directory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
+  attachmentUrl, chatKeys, createGroup, directory, groupDirectory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
   sendMessage, sharedFiles, startPrivateChat, updateGroup, uploadAttachment, type ChatConversation, type ChatMember, type ChatMessage,
 } from "@/lib/chat-client";
 import { chatRoleLabel, conversationName, formatBytes, friendlyChatError } from "@/lib/chat";
@@ -25,10 +25,10 @@ function useDebounced(value: string, ms = 250) {
   return v;
 }
 
-function DirectoryList({ search, selected, onPick, multi }: { search: string; selected?: Set<string>; onPick: (p: { id: string; name: string }) => void; multi?: boolean }) {
+function DirectoryList({ search, selected, onPick, multi, groups }: { search: string; selected?: Set<string>; onPick: (p: { id: string; name: string }) => void; multi?: boolean; groups?: boolean }) {
   const online = useOnlineUsers();
   const q = useDebounced(search);
-  const { data, isLoading, isError } = useQuery({ queryKey: ["chat", "directory", q], queryFn: () => directory(q) });
+  const { data, isLoading, isError } = useQuery({ queryKey: ["chat", groups ? "group-directory" : "directory", q], queryFn: () => (groups ? groupDirectory(q) : directory(q)) });
   if (isLoading) return <p role="status" className="py-6 text-center text-sm text-muted-foreground">Searching…</p>;
   if (isError) return <p role="alert" className="py-6 text-center text-sm text-destructive">Could not load people.</p>;
   if (!data?.length) return <p className="py-6 text-center text-sm text-muted-foreground">No one found.</p>;
@@ -97,7 +97,7 @@ export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New group</DialogTitle>
-          <DialogDescription>Create a group with vendors and landlords for announcements and discussions.</DialogDescription>
+          <DialogDescription>Create a group with the administrators, vendors and landlords you work with.</DialogDescription>
         </DialogHeader>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
           <div className="space-y-1.5"><Label htmlFor="group-name">Group name</Label><Input id="group-name" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
@@ -105,8 +105,8 @@ export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean
           <div className="space-y-1.5">
             <Label htmlFor="group-search">Members ({members.size} selected)</Label>
             {members.size > 0 && <div className="flex flex-wrap gap-1.5">{[...members].map(([id, name]) => <button type="button" key={id} onClick={() => toggle({ id, name })} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary hover:bg-primary/20">{name} ×</button>)}</div>}
-            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vendors and landlords" />
-            <DirectoryList search={search} selected={new Set(members.keys())} onPick={toggle} multi />
+            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people" />
+            <DirectoryList search={search} selected={new Set(members.keys())} onPick={toggle} multi groups />
           </div>
           <DialogFooter><Button type="submit" disabled={create.isPending || members.size === 0 || title.trim().length < 2}>{create.isPending && <Loader2 className="animate-spin" />}Create group</Button></DialogFooter>
         </form>

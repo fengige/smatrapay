@@ -39,6 +39,10 @@ export async function listMembers(id: string) {
   return unwrap(await supabase.rpc("chat_member_directory", { p_conversation: id })) ?? [];
 }
 
+export async function groupDirectory(search: string) {
+  return unwrap(await supabase.rpc("chat_group_directory", { p_search: search })) ?? [];
+}
+
 export async function directory(search: string) {
   return unwrap(await supabase.rpc("chat_directory", { p_search: search })) ?? [];
 }

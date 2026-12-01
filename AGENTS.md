@@ -49,3 +49,4 @@
 - Chat attachments use a private conversation/user storage namespace and short-lived signed downloads; audit records retain moderation history while removed members lose live access.
 - Chat history uses timestamp/ID cursors and caller-private clear-history state; staff roles retain staff mobile chrome even when also residents, preventing skipped messages and covered composers.
 - Resident chat is private vendor↔resident only, gated by `private.chat_vendor_serves_resident` (resident-only account, current unit/vendor-scope or vendor-created); residents never join groups or message admins, and sends close when the relationship ends, so vendor isolation holds.
+- Group chats may be created by admins, vendors and landlords; `private.chat_group_member_allowed` decides eligible members (admins: any staff; vendor↔landlord only via shared property_landlords links), so staff can group up without breaking vendor isolation. Member management stays admin-only.
