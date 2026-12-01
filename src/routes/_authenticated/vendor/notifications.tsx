@@ -1,3 +1,4 @@
+import { ChatNotifications } from "@/components/chat/ResidentChatNotifications";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -79,6 +80,7 @@ function VendorNotifications() {
         </button>
       }
     >
+      <ChatNotifications showGroups />
       {error ? (
         <ErrorBlock message={(error as Error).message} />
       ) : isLoading ? (

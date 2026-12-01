@@ -1,3 +1,4 @@
+import { ChatNotifications } from "@/components/chat/ResidentChatNotifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -70,6 +71,7 @@ export function NotificationsInboxPage({
         </button>
       }
     >
+      <ChatNotifications showGroups />
       {error ? (
         <ErrorBlock message={(error as Error).message} />
       ) : isLoading ? (
