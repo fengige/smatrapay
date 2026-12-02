@@ -24,6 +24,10 @@ export function nextChatHistoryCursor(page: ChatHistoryCursor[], pageSize: numbe
 
 const STAFF_ROLES = ["admin", "vendor", "landlord", "agent", "service_provider", "moderator"];
 /** Mirrors the database chat_role: staff chat roles, or resident-only accounts. */
+export function canCreateGroup(roles: string[]) {
+  return canUseChat(roles);
+}
+
 export function canUseChat(roles: string[]) {
   if (roles.some((role) => (CHAT_ROLES as readonly string[]).includes(role))) return true;
   return roles.includes("resident") && !roles.some((role) => STAFF_ROLES.includes(role));

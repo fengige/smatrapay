@@ -7,14 +7,25 @@ const db=connection?postgres(connection,{max:1,prepare:false}):null;
 describe.skipIf(!db)('installed chat security rules',()=>{
  afterAll(async()=>{await db?.end();});
  async function definition(name:string){if(!db)throw new Error('Database connection required');const r=await db`SELECT pg_get_functiondef(${name}::regprocedure) AS definition`;return String(r[0]?.['definition']);}
+ async function privateDefinition(name:string){if(!db)throw new Error('Database connection required');const r=await db`SELECT pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname=${name}`;return String(r[0]?.['definition']);}
  it('private chats permit only administrator↔vendor/landlord',async()=>{
   const d=await definition('public.start_private_chat(uuid)');
   expect(d).toContain("v_role = 'admin' AND v_other IN ('vendor','landlord')");
   expect(d).toContain("v_role IN ('vendor','landlord') AND v_other = 'admin'");
  });
- it('group creation requires an administrator and 1–500 invited members',async()=>{
+ it('residents can create groups with 1–500 staff invitations',async()=>{
   const d=await definition('public.create_group_chat(text,text,uuid[])');
-  expect(d).toContain("public.chat_require_sender() <> 'admin'");expect(d).toContain('array_length(p_members,1) > 500');
+  expect(d).toContain('PERFORM public.chat_require_sender()');expect(d).not.toContain('Only staff can create groups');expect(d).toContain('array_length(p_members,1) > 500');
+  const allowed=await privateDefinition('chat_group_member_allowed');
+  expect(allowed).toContain("IF c = 'resident' THEN RETURN m IN ('vendor','landlord','admin')");
+  expect(allowed).toContain("m IS NULL OR m = 'resident'");
+ });
+ it('residents can search active staff but not other residents for groups',async()=>{
+  const d=await definition('public.chat_group_directory(text)');
+  expect(d).not.toContain("v_role = 'resident' OR");
+  expect(d).toContain("public.chat_role(u.id) IN ('vendor','landlord','admin')");
+  expect(d).toContain("private.chat_group_member_allowed(auth.uid(), u.id)");
+  expect(d).toContain("u.status = 'active'");
  });
  it('messages require active membership, atomic throttling and max 30 per minute',async()=>{
   const d=await definition('public.send_chat_message(uuid,text,uuid,text,text,bigint,text,uuid)');

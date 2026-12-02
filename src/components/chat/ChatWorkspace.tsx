@@ -15,7 +15,7 @@ import { ChatAvatar } from './ChatAvatar';
 import { ChatSettingsDialog, FileLink, ForwardDialog, GroupDetailsSheet, MessageInfoDialog, NewChatDialog, NewGroupDialog, ReportDialog } from './ChatDialogs';
 import { useOnlineUsers } from '@/hooks/use-chat';
 import { attachmentUrl, chatKeys, deleteMessage, editMessage, fetchMessages, getConversation, listConversations, listMembers, markRead, MESSAGE_PAGE, mySuspension, privateChatContext, searchMessages, sendMessage, setFlag, startPrivateChat, uploadAttachment, type ChatMessage, type ChatConversation } from '@/lib/chat-client';
-import { buildTimeline, CHAT_ACCEPT, CHAT_MAX_MESSAGE_LENGTH, chatFiltersFor, chatRoleLabel, conversationName, filterConversations, formatBytes, friendlyChatError, messageStatus, nextChatHistoryCursor, QUICK_EMOJIS, shortTime, validateChatFile, type ChatFilter, type ChatHistoryCursor } from '@/lib/chat';
+import { buildTimeline, canCreateGroup, CHAT_ACCEPT, CHAT_MAX_MESSAGE_LENGTH, chatFiltersFor, chatRoleLabel, conversationName, filterConversations, formatBytes, friendlyChatError, messageStatus, nextChatHistoryCursor, QUICK_EMOJIS, shortTime, validateChatFile, type ChatFilter, type ChatHistoryCursor } from '@/lib/chat';
 
 const api = getRouteApi('/_authenticated/chat');
 
@@ -36,7 +36,7 @@ export function ChatWorkspace() {
 }
 
 function ChatContent({ userId, isAdmin, roles }: { userId: string; isAdmin: boolean; roles: string[] }) {
-  const canGroup = isAdmin || roles.includes('vendor') || roles.includes('landlord');
+  const canGroup = canCreateGroup(roles);
   const searchState = api.useSearch();
   const navigate = useNavigate({ from: '/chat' });
   const qc = useQueryClient();

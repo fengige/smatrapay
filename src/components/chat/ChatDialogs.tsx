@@ -97,15 +97,15 @@ export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New group</DialogTitle>
-          <DialogDescription>Create a group with the administrators, vendors and landlords you work with.</DialogDescription>
+          <DialogDescription>Create a group and choose people from the staff directory.</DialogDescription>
         </DialogHeader>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
           <div className="space-y-1.5"><Label htmlFor="group-name">Group name</Label><Input id="group-name" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="group-desc">Description (optional)</Label><Textarea id="group-desc" maxLength={1000} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <div className="space-y-1.5">
-            <Label htmlFor="group-search">Members ({members.size} selected)</Label>
+            <Label htmlFor="group-search">Staff directory ({members.size} selected)</Label>
             {members.size > 0 && <div className="flex flex-wrap gap-1.5">{[...members].map(([id, name]) => <button type="button" key={id} onClick={() => toggle({ id, name })} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary hover:bg-primary/20">{name} ×</button>)}</div>}
-            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people" />
+            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vendors, landlords and administrators" />
             <DirectoryList search={search} selected={new Set(members.keys())} onPick={toggle} multi groups />
           </div>
           <DialogFooter><Button type="submit" disabled={create.isPending || members.size === 0 || title.trim().length < 2}>{create.isPending && <Loader2 className="animate-spin" />}Create group</Button></DialogFooter>

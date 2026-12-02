@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeline, canUseChat, chatFiltersFor, filterConversations, inQuietHours, messageStatus, nextChatHistoryCursor, validateChatFile } from "../chat";
+import { buildTimeline, canCreateGroup, canUseChat, chatFiltersFor, filterConversations, inQuietHours, messageStatus, nextChatHistoryCursor, validateChatFile } from "../chat";
 
 const conv = (o: Partial<Parameters<typeof filterConversations>[0][number]>) => ({
   conversation_type: "private", title: null, other_name: "A", other_role: "vendor", unread_count: 0,
@@ -59,9 +59,14 @@ describe("chat rules", () => {
 });
 
 describe("resident chat access", () => {
-  it("lets resident-only accounts chat", () => {
+  it("lets resident-only accounts chat and create staff groups", () => {
     expect(canUseChat(["resident"])).toBe(true);
     expect(canUseChat(["resident", "user"])).toBe(true);
+    expect(canCreateGroup(["resident"])).toBe(true);
+    expect(canCreateGroup(["admin"])).toBe(true);
+    expect(canCreateGroup(["vendor"])).toBe(true);
+    expect(canCreateGroup(["landlord"])).toBe(true);
+    expect(canCreateGroup(["resident", "agent"])).toBe(false);
   });
   it("keeps resident accounts with other unsupported staff roles out", () => {
     expect(canUseChat(["resident", "agent"])).toBe(false);

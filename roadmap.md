@@ -231,6 +231,8 @@
 - [x] Use the supplied SmatraPay logo artwork; registration branding matches SmatraPay.
 
 ## Instant Chat
+- [x] Resident-created staff-only groups with administrator/vendor/landlord search, validated membership and group notification readback.
+- [x] Resident group creation and staff-directory desktop/mobile acceptance with isolated test accounts: 23 tests passed; live group creation, administrator unread notification, bidirectional messages and mobile directory verified; temporary group/notifications removed.
 - [x] Private/group chats, persisted messages, receipts, secure attachments, search, in-app/browser-tab alerts and mobile interface.
 - [x] Expandable Communications sidebar, top-bar unread/recent-chat dropdown, vendor/landlord profile entry points and administrator reporting/moderation.
 - [x] Installed permission/integrity regression tests and real administrator/vendor/landlord session acceptance: private bidirectional messaging, groups, typing, recipient receipts, file upload/readback, foreign edit/send/history denials, moderation, suspension/restore, removed-member download denial and mobile controls; 34 tests pass and preview builds cleanly.
