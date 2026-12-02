@@ -59,7 +59,7 @@ describe("chat rules", () => {
 });
 
 describe("resident chat access", () => {
-  it("lets resident-only accounts chat and create staff groups", () => {
+  it("lets resident-only accounts chat and create resident groups", () => {
     expect(canUseChat(["resident"])).toBe(true);
     expect(canUseChat(["resident", "user"])).toBe(true);
     expect(canCreateGroup(["resident"])).toBe(true);

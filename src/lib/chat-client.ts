@@ -43,6 +43,10 @@ export async function groupDirectory(search: string) {
   return unwrap(await supabase.rpc("chat_group_directory", { p_search: search })) ?? [];
 }
 
+export async function residentGroupDirectory(conversationId: string, search: string) {
+  return unwrap(await supabase.rpc("chat_resident_group_directory", { p_conversation: conversationId, p_search: search })) ?? [];
+}
+
 export async function directory(search: string) {
   return unwrap(await supabase.rpc("chat_directory", { p_search: search })) ?? [];
 }

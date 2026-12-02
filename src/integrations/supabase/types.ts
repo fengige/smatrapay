@@ -4884,6 +4884,16 @@ export type Database = {
       }
       chat_private_context: { Args: { p_conversation: string }; Returns: Json }
       chat_require_sender: { Args: Record<PropertyKey, never>; Returns: string }
+      chat_resident_group_directory: {
+        Args: { p_conversation: string; p_search?: string }
+        Returns: {
+          chat_role: string
+          email: string
+          id: string
+          name: string
+          profile_image: string
+        }[]
+      }
       chat_ring: {
         Args: { p_conversation: string; p_event: string }
         Returns: undefined

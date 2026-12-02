@@ -175,7 +175,7 @@ export function inQuietHours(start: string | null | undefined, end: string | nul
 
 export function friendlyChatError(error: unknown) {
   const message = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : "";
-  if (/suspended|too quickly|only message|only administrators|not part|cannot be empty|characters|cannot report|cannot delete|only edit|forwarded|group name|members/i.test(message)) return message;
+  if (/suspended|too quickly|only message|only administrators|resident-only|eligible residents|not part|cannot be empty|characters|cannot report|cannot delete|only edit|forwarded|group name|members/i.test(message)) return message;
   if (/fetch|network/i.test(message)) return "You appear to be offline. Check your connection and try again.";
   return "Something went wrong. Please try again.";
 }

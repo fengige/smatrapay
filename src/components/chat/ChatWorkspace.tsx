@@ -37,6 +37,7 @@ export function ChatWorkspace() {
 
 function ChatContent({ userId, isAdmin, roles }: { userId: string; isAdmin: boolean; roles: string[] }) {
   const canGroup = canCreateGroup(roles);
+  const chatRole = isAdmin ? 'admin' : roles.includes('vendor') ? 'vendor' : roles.includes('landlord') ? 'landlord' : 'resident';
   const searchState = api.useSearch();
   const navigate = useNavigate({ from: '/chat' });
   const qc = useQueryClient();
@@ -195,6 +196,6 @@ function ChatContent({ userId, isAdmin, roles }: { userId: string; isAdmin: bool
         </>}
       </>}
     </section>
-    <NewChatDialog open={newChat} onOpenChange={setNewChat} onOpened={openConversation} isAdmin={isAdmin} chatRole={isAdmin?'admin':roles.includes('vendor')?'vendor':roles.includes('landlord')?'landlord':'resident'} />{canGroup&&<NewGroupDialog open={newGroup} onOpenChange={setNewGroup} onOpened={openConversation} />}<ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} userId={userId} /><GroupDetailsSheet open={details} onOpenChange={setDetails} conversation={current} members={members} userId={userId} isAdmin={isAdmin} onLeft={()=>void navigate({to:'/chat',search:{}})} /><ForwardDialog message={forward} conversations={list.data??[]} onOpenChange={v=>{if(!v)setForward(null);}} /><ReportDialog message={report} onOpenChange={v=>{if(!v)setReport(null);}} /><MessageInfoDialog message={info} members={members} onOpenChange={v=>{if(!v)setInfo(null);}} />
+    <NewChatDialog open={newChat} onOpenChange={setNewChat} onOpened={openConversation} isAdmin={isAdmin} chatRole={chatRole} />{canGroup&&<NewGroupDialog open={newGroup} onOpenChange={setNewGroup} onOpened={openConversation} residentOnly={chatRole==='resident'} />}<ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} userId={userId} /><GroupDetailsSheet open={details} onOpenChange={setDetails} conversation={current} members={members} userId={userId} isAdmin={isAdmin} onLeft={()=>void navigate({to:'/chat',search:{}})} /><ForwardDialog message={forward} conversations={list.data??[]} onOpenChange={v=>{if(!v)setForward(null);}} /><ReportDialog message={report} onOpenChange={v=>{if(!v)setReport(null);}} /><MessageInfoDialog message={info} members={members} onOpenChange={v=>{if(!v)setInfo(null);}} />
   </div>;
 }

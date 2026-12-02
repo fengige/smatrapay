@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChatAvatar } from "./ChatAvatar";
 import { useOnlineUsers } from "@/hooks/use-chat";
 import {
-  attachmentUrl, chatKeys, createGroup, directory, groupDirectory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
+  attachmentUrl, chatKeys, createGroup, directory, groupDirectory, residentGroupDirectory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
   sendMessage, sharedFiles, startPrivateChat, updateGroup, uploadAttachment, type ChatConversation, type ChatMember, type ChatMessage,
 } from "@/lib/chat-client";
 import { chatRoleLabel, conversationName, formatBytes, friendlyChatError } from "@/lib/chat";
@@ -25,10 +25,13 @@ function useDebounced(value: string, ms = 250) {
   return v;
 }
 
-function DirectoryList({ search, selected, onPick, multi, groups }: { search: string; selected?: Set<string>; onPick: (p: { id: string; name: string }) => void; multi?: boolean; groups?: boolean }) {
+function DirectoryList({ search, selected, onPick, multi, groups, residentGroupId }: { search: string; selected?: Set<string>; onPick: (p: { id: string; name: string }) => void; multi?: boolean; groups?: boolean; residentGroupId?: string }) {
   const online = useOnlineUsers();
   const q = useDebounced(search);
-  const { data, isLoading, isError } = useQuery({ queryKey: ["chat", groups ? "group-directory" : "directory", q], queryFn: () => (groups ? groupDirectory(q) : directory(q)) });
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["chat", residentGroupId ? "resident-group-directory" : groups ? "group-directory" : "directory", residentGroupId ?? "", q],
+    queryFn: () => residentGroupId ? residentGroupDirectory(residentGroupId, q) : groups ? groupDirectory(q) : directory(q),
+  });
   if (isLoading) return <p role="status" className="py-6 text-center text-sm text-muted-foreground">Searching…</p>;
   if (isError) return <p role="alert" className="py-6 text-center text-sm text-destructive">Could not load people.</p>;
   if (!data?.length) return <p className="py-6 text-center text-sm text-muted-foreground">No one found.</p>;
@@ -75,7 +78,7 @@ export function NewChatDialog({ open, onOpenChange, onOpened, isAdmin, chatRole 
   );
 }
 
-export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean; onOpenChange: (v: boolean) => void; onOpened: (id: string) => void }) {
+export function NewGroupDialog({ open, onOpenChange, onOpened, residentOnly = false }: { open: boolean; onOpenChange: (v: boolean) => void; onOpened: (id: string) => void; residentOnly?: boolean }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [search, setSearch] = useState("");
@@ -86,7 +89,7 @@ export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean
     onSuccess: async (id) => {
       await qc.invalidateQueries({ queryKey: chatKeys.list });
       toast.success("Group created");
-      onOpenChange(false); setTitle(""); setDescription(""); setMembers(new Map());
+      onOpenChange(false); setTitle(""); setDescription(""); setSearch(""); setMembers(new Map());
       onOpened(id);
     },
     onError: (e) => toast.error(friendlyChatError(e)),
@@ -96,16 +99,16 @@ export function NewGroupDialog({ open, onOpenChange, onOpened }: { open: boolean
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New group</DialogTitle>
-          <DialogDescription>Create a group and choose people from the staff directory.</DialogDescription>
+          <DialogTitle>{residentOnly ? "New resident group" : "New group"}</DialogTitle>
+          <DialogDescription>{residentOnly ? "Create a resident-only group with other residents served by your vendor." : "Create a group and choose people from the staff directory."}</DialogDescription>
         </DialogHeader>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
           <div className="space-y-1.5"><Label htmlFor="group-name">Group name</Label><Input id="group-name" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="group-desc">Description (optional)</Label><Textarea id="group-desc" maxLength={1000} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <div className="space-y-1.5">
-            <Label htmlFor="group-search">Staff directory ({members.size} selected)</Label>
+            <Label htmlFor="group-search">{residentOnly ? "Resident directory" : "Staff directory"} ({members.size} selected)</Label>
             {members.size > 0 && <div className="flex flex-wrap gap-1.5">{[...members].map(([id, name]) => <button type="button" key={id} onClick={() => toggle({ id, name })} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary hover:bg-primary/20">{name} ×</button>)}</div>}
-            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vendors, landlords and administrators" />
+            <Input id="group-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={residentOnly ? "Search residents by name" : "Search vendors, landlords and administrators"} />
             <DirectoryList search={search} selected={new Set(members.keys())} onPick={toggle} multi groups />
           </div>
           <DialogFooter><Button type="submit" disabled={create.isPending || members.size === 0 || title.trim().length < 2}>{create.isPending && <Loader2 className="animate-spin" />}Create group</Button></DialogFooter>
@@ -149,6 +152,7 @@ export function GroupDetailsSheet({ open, onOpenChange, conversation, members, u
   const member = useMutation({ mutationFn: (v: { user: string; action: "add" | "remove" | "leave" | "moderator" | "member" }) => manageMember(id, v.user, v.action),
     onSuccess: (_d, v) => { void refresh(); if (v.action === "leave") { onOpenChange(false); onLeft(); } }, onError: (e) => toast.error(friendlyChatError(e)) });
   const active = members.filter((m) => m.is_active);
+  const residentGroup = isGroup && members.find((m) => m.member_role === "owner")?.chat_role === "resident";
   if (!conversation) return null;
   const name = conversationName(conversation);
   return (
@@ -186,8 +190,8 @@ export function GroupDetailsSheet({ open, onOpenChange, conversation, members, u
             <TabsContent value="members" className="space-y-3">
               {isAdmin && (adding ? (
                 <div className="space-y-2">
-                  <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vendors and landlords" aria-label="Search people to add" />
-                  <DirectoryList search={search} onPick={(p) => { member.mutate({ user: p.id, action: "add" }); setAdding(false); setSearch(""); }} />
+                  <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder={residentGroup ? "Search residents by name" : "Search vendors and landlords"} aria-label="Search people to add" />
+                  <DirectoryList search={search} onPick={(p) => { member.mutate({ user: p.id, action: "add" }); setAdding(false); setSearch(""); }} {...(residentGroup ? { residentGroupId: id } : {})} />
                   <Button variant="ghost" size="sm" onClick={() => setAdding(false)}>Cancel</Button>
                 </div>
               ) : <Button variant="outline" size="sm" onClick={() => setAdding(true)}><UserPlus />Add participant</Button>)}
