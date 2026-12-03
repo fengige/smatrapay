@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChatAvatar } from "./ChatAvatar";
 import { useOnlineUsers } from "@/hooks/use-chat";
 import {
-  attachmentUrl, chatKeys, createGroup, directory, groupDirectory, residentGroupDirectory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
+  attachmentUrl, chatKeys, createGroup, createPropertyGroup, propertyGroupOptions, type PropertyGroupOption, directory, groupDirectory, residentGroupDirectory, getSettings, listMembers, manageMember, reportMessage, saveSettings,
   sendMessage, sharedFiles, startPrivateChat, updateGroup, uploadAttachment, type ChatConversation, type ChatMember, type ChatMessage,
 } from "@/lib/chat-client";
 import { chatRoleLabel, conversationName, formatBytes, friendlyChatError } from "@/lib/chat";
@@ -331,3 +331,53 @@ export function MessageInfoDialog({ message, members, onOpenChange }: { message:
 }
 
 
+
+export function PropertyGroupDialog({ open, onOpenChange, onOpened }: { open: boolean; onOpenChange: (v: boolean) => void; onOpened: (id: string) => void }) {
+  const [search, setSearch] = useState("");
+  const [picked, setPicked] = useState<PropertyGroupOption | null>(null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const q = useDebounced(search);
+  const qc = useQueryClient();
+  const options = useQuery({ queryKey: ["chat", "property-groups", q], queryFn: () => propertyGroupOptions(q), enabled: open });
+  const create = useMutation({
+    mutationFn: () => createPropertyGroup(picked!.id, title, description),
+    onSuccess: async (id) => {
+      await qc.invalidateQueries({ queryKey: chatKeys.list });
+      toast.success("Property group created");
+      onOpenChange(false); setSearch(""); setPicked(null); setTitle(""); setDescription("");
+      onOpened(id);
+    },
+    onError: (e) => toast.error(friendlyChatError(e)),
+  });
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>New property group</DialogTitle>
+          <DialogDescription>Add every current resident of a property to one group so you can send notices to all tenants at once.</DialogDescription>
+        </DialogHeader>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (picked) create.mutate(); }}>
+          <div className="space-y-1.5">
+            <Label htmlFor="pg-search">Property</Label>
+            <Input id="pg-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search your properties" />
+            <div className="max-h-56 overflow-y-auto rounded-lg border border-border">
+              {options.isLoading ? <p className="p-3 text-sm text-muted-foreground">Loading…</p>
+                : (options.data ?? []).length === 0 ? <p className="p-3 text-sm text-muted-foreground">No properties found.</p>
+                : options.data!.map((p) => (
+                  <button type="button" key={p.id} disabled={p.residents === 0} onClick={() => { setPicked(p); if (!title.trim()) setTitle(`${p.name} Residents`); }}
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50 ${picked?.id === p.id ? "bg-primary/10" : ""}`}>
+                    <span className="min-w-0 truncate font-medium">{p.name}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{p.residents} {p.residents === 1 ? "resident" : "residents"}</span>
+                  </button>
+                ))}
+            </div>
+          </div>
+          <div className="space-y-1.5"><Label htmlFor="pg-name">Group name</Label><Input id="pg-name" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label htmlFor="pg-desc">Description (optional)</Label><Textarea id="pg-desc" maxLength={1000} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+          <DialogFooter><Button type="submit" disabled={!picked || create.isPending || title.trim().length < 2}>{create.isPending && <Loader2 className="animate-spin" />}Create property group</Button></DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

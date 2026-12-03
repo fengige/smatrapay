@@ -170,3 +170,9 @@ export async function uploadAttachment(conversationId: string, userId: string, f
   });
   return { path, name: file.name, size: file.size, type: file.type || "application/octet-stream" };
 }
+
+export type PropertyGroupOption = { id: string; name: string; residents: number };
+export const propertyGroupOptions = async (search: string) =>
+  (unwrap(await supabase.rpc("chat_property_group_options", { p_search: search })) ?? []) as PropertyGroupOption[];
+export const createPropertyGroup = async (property: string, title: string, description: string) =>
+  unwrap(await supabase.rpc("create_property_group_chat", { p_property: property, p_title: title, p_description: description })) as string;

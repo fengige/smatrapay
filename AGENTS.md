@@ -49,3 +49,4 @@
 - Chat attachments use a private conversation/user storage namespace and short-lived signed downloads; audit records retain moderation history while removed members lose live access.
 - Chat history uses timestamp/ID cursors and caller-private clear-history state; staff roles retain staff mobile chrome even when also residents, preventing skipped messages and covered composers.
 - Private resident chats remain serving-vendor-only and close when that relationship ends. Residents and staff can create groups; resident-created groups are resident-only and use same-serving-vendor directory/membership checks without exposing resident emails. Staff relationship rules and admin-only member management remain.
+- Property notice groups use `create_property_group_chat`: staff who manage a property (`private.chat_staff_manages_property`) snapshot its current active residents into a normal group, so tenant notices reuse chat delivery, unread counts and RLS.

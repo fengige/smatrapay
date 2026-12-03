@@ -4883,6 +4883,14 @@ export type Database = {
         }[]
       }
       chat_private_context: { Args: { p_conversation: string }; Returns: Json }
+      chat_property_group_options: {
+        Args: { p_search?: string }
+        Returns: {
+          id: string
+          name: string
+          residents: number
+        }[]
+      }
       chat_require_sender: { Args: Record<PropertyKey, never>; Returns: string }
       chat_resident_group_directory: {
         Args: { p_conversation: string; p_search?: string }
@@ -4999,6 +5007,10 @@ export type Database = {
       }
       create_group_chat: {
         Args: { p_description: string; p_members: string[]; p_title: string }
+        Returns: string
+      }
+      create_property_group_chat: {
+        Args: { p_description?: string; p_property: string; p_title: string }
         Returns: string
       }
       create_resident_phone_challenge: {
