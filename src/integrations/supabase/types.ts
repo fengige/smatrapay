@@ -266,6 +266,7 @@ export type Database = {
           is_archived: boolean
           last_message_at: string
           private_key: string | null
+          property_id: string | null
           title: string | null
           updated_at: string
         }
@@ -280,6 +281,7 @@ export type Database = {
           is_archived?: boolean
           last_message_at?: string
           private_key?: string | null
+          property_id?: string | null
           title?: string | null
           updated_at?: string
         }
@@ -293,6 +295,7 @@ export type Database = {
           is_archived?: boolean
           last_message_at?: string
           private_key?: string | null
+          property_id?: string | null
           title?: string | null
           updated_at?: string
         }

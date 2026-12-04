@@ -540,6 +540,13 @@
       "when": 1796329182837,
       "tag": "0076_property_resident_group_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796375311693,
+      "tag": "0077_auto_join_property_groups",
+      "breakpoints": true
     }
   ]
 }
