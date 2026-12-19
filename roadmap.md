@@ -240,3 +240,9 @@
 - [x] Installed permission/integrity regression tests and real administrator/vendor/landlord session acceptance: private bidirectional messaging, groups, typing, recipient receipts, file upload/readback, foreign edit/send/history denials, moderation, suspension/restore, removed-member download denial and mobile controls; 34 tests pass and preview builds cleanly.
 - [ ] Email reminders (blocked: notify.smatrapay.com sender verification expired; delivery integration is not connected, and the email switch stays disabled).
 - [ ] Notifications after all browser tabs close (blocked: background push delivery is not implemented; current pop-ups work only while a portal tab is running).
+
+## Resident Android app (Dec 19)
+- [x] Native resident app (expo/) sharing existing accounts and data: password sign-in with authenticator code, meters, M-Pesa token purchase and token slip, payments, requests, notifications, profile. Signed-in operations verified with a test resident; screens checked in Quick view.
+- [ ] Stay signed in between app launches via the generated phone auth client (blocked: that client is written at the start of the next run; session is memory-only until then).
+- [ ] Real resident sign-in, live M-Pesa purchase and Android phone install acceptance (blocked: needs a resident's own credentials/payment and a test build started after this change is saved).
+- [ ] App chat, request photos, Google/SMS sign-in, password reset and in-app privacy page (not built yet in the app; available on the web portal).

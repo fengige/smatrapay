@@ -131,6 +131,7 @@ import { Route as AuthenticatedVendorTransactionsRouteImport } from './routes/_a
 import { Route as AuthenticatedVendorsIndexRouteImport } from './routes/_authenticated/vendors.index'
 import { Route as AuthenticatedVendorsNewRouteImport } from './routes/_authenticated/vendors.new'
 import { Route as AuthenticatedZonesIndexRouteImport } from './routes/_authenticated/zones.index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as AuthenticatedAgentsIdIndexRouteImport } from './routes/_authenticated/agents.$id.index'
 import { Route as AuthenticatedAgentsIdEditRouteImport } from './routes/_authenticated/agents.$id.edit'
 import { Route as AuthenticatedLandlordPropertiesPropertyIdRouteImport } from './routes/_authenticated/landlord/properties_.$propertyId'
@@ -174,10 +175,20 @@ import { Route as ApiPublicMpesaC2bValidationRouteImport } from './routes/api/pu
 import { Route as ApiPublicMpesaPaygCallbackRouteImport } from './routes/api/public/mpesa/payg-callback'
 import { Route as ApiPublicMpesaStkCallbackRouteImport } from './routes/api/public/mpesa/stk-callback'
 import { Route as ApiPublicNcbaNotificationRouteImport } from './routes/api/public/ncba/notification'
+import { Route as ApiPublicResidentHomeRouteImport } from './routes/api/public/resident/home'
+import { Route as ApiPublicResidentNotificationsRouteImport } from './routes/api/public/resident/notifications'
+import { Route as ApiPublicResidentProfileRouteImport } from './routes/api/public/resident/profile'
+import { Route as ApiPublicResidentPurchasesRouteImport } from './routes/api/public/resident/purchases'
+import { Route as ApiPublicResidentRequestsRouteImport } from './routes/api/public/resident/requests'
+import { Route as ApiPublicResidentSignInRouteImport } from './routes/api/public/resident/sign-in'
+import { Route as ApiPublicResidentSignOutRouteImport } from './routes/api/public/resident/sign-out'
 import { Route as ApiPublicSidianNotificationRouteImport } from './routes/api/public/sidian/notification'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicResidentPurchasesIdRouteImport } from './routes/api/public/resident/purchases_.$id'
+import { Route as ApiPublicResidentPurchasesQuoteRouteImport } from './routes/api/public/resident/purchases_.quote'
+import { Route as ApiPublicResidentPurchasesIdRetryRouteImport } from './routes/api/public/resident/purchases_.$id.retry'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -882,6 +893,11 @@ const AuthenticatedZonesIndexRoute = AuthenticatedZonesIndexRouteImport.update({
   path: '/zones/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAgentsIdIndexRoute =
   AuthenticatedAgentsIdIndexRouteImport.update({
     id: '/$id/',
@@ -1139,6 +1155,46 @@ const ApiPublicNcbaNotificationRoute =
     path: '/api/public/ncba/notification',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicResidentHomeRoute = ApiPublicResidentHomeRouteImport.update({
+  id: '/api/public/resident/home',
+  path: '/api/public/resident/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicResidentNotificationsRoute =
+  ApiPublicResidentNotificationsRouteImport.update({
+    id: '/api/public/resident/notifications',
+    path: '/api/public/resident/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentProfileRoute =
+  ApiPublicResidentProfileRouteImport.update({
+    id: '/api/public/resident/profile',
+    path: '/api/public/resident/profile',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentPurchasesRoute =
+  ApiPublicResidentPurchasesRouteImport.update({
+    id: '/api/public/resident/purchases',
+    path: '/api/public/resident/purchases',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentRequestsRoute =
+  ApiPublicResidentRequestsRouteImport.update({
+    id: '/api/public/resident/requests',
+    path: '/api/public/resident/requests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentSignInRoute = ApiPublicResidentSignInRouteImport.update({
+  id: '/api/public/resident/sign-in',
+  path: '/api/public/resident/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicResidentSignOutRoute =
+  ApiPublicResidentSignOutRouteImport.update({
+    id: '/api/public/resident/sign-out',
+    path: '/api/public/resident/sign-out',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSidianNotificationRoute =
   ApiPublicSidianNotificationRouteImport.update({
     id: '/api/public/sidian/notification',
@@ -1160,6 +1216,24 @@ const LovableEmailTransactionalPreviewRoute =
     id: '/lovable/email/transactional/preview',
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentPurchasesIdRoute =
+  ApiPublicResidentPurchasesIdRouteImport.update({
+    id: '/api/public/resident/purchases_/$id',
+    path: '/api/public/resident/purchases/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentPurchasesQuoteRoute =
+  ApiPublicResidentPurchasesQuoteRouteImport.update({
+    id: '/api/public/resident/purchases_/quote',
+    path: '/api/public/resident/purchases/quote',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentPurchasesIdRetryRoute =
+  ApiPublicResidentPurchasesIdRetryRouteImport.update({
+    id: '/retry',
+    path: '/retry',
+    getParentRoute: () => ApiPublicResidentPurchasesIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -1271,6 +1345,7 @@ export interface FileRoutesByFullPath {
   '/vendor/tokens': typeof AuthenticatedVendorTokensRoute
   '/vendor/transactions': typeof AuthenticatedVendorTransactionsRoute
   '/vendors/new': typeof AuthenticatedVendorsNewRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/agents/': typeof AuthenticatedAgentsIndexRoute
   '/configurations/': typeof AuthenticatedConfigurationsIndexRoute
   '/landlords/': typeof AuthenticatedLandlordsIndexRoute
@@ -1313,6 +1388,13 @@ export interface FileRoutesByFullPath {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
+  '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
+  '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
+  '/api/public/resident/purchases': typeof ApiPublicResidentPurchasesRoute
+  '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
+  '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
+  '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1331,6 +1413,9 @@ export interface FileRoutesByFullPath {
   '/vendor/teams/': typeof AuthenticatedVendorTeamsIndexRoute
   '/vendor/zones/': typeof AuthenticatedVendorZonesIndexRoute
   '/vendors/$id/': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
+  '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/purchases/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1433,6 +1518,7 @@ export interface FileRoutesByTo {
   '/vendor/tokens': typeof AuthenticatedVendorTokensRoute
   '/vendor/transactions': typeof AuthenticatedVendorTransactionsRoute
   '/vendors/new': typeof AuthenticatedVendorsNewRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/agents': typeof AuthenticatedAgentsIndexRoute
   '/configurations': typeof AuthenticatedConfigurationsIndexRoute
   '/landlords': typeof AuthenticatedLandlordsIndexRoute
@@ -1475,6 +1561,13 @@ export interface FileRoutesByTo {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
+  '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
+  '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
+  '/api/public/resident/purchases': typeof ApiPublicResidentPurchasesRoute
+  '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
+  '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
+  '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1493,6 +1586,9 @@ export interface FileRoutesByTo {
   '/vendor/teams': typeof AuthenticatedVendorTeamsIndexRoute
   '/vendor/zones': typeof AuthenticatedVendorZonesIndexRoute
   '/vendors/$id': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
+  '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/purchases/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1605,6 +1701,7 @@ export interface FileRoutesById {
   '/_authenticated/vendor/tokens': typeof AuthenticatedVendorTokensRoute
   '/_authenticated/vendor/transactions': typeof AuthenticatedVendorTransactionsRoute
   '/_authenticated/vendors/new': typeof AuthenticatedVendorsNewRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/_authenticated/agents/': typeof AuthenticatedAgentsIndexRoute
   '/_authenticated/configurations/': typeof AuthenticatedConfigurationsIndexRoute
   '/_authenticated/landlords/': typeof AuthenticatedLandlordsIndexRoute
@@ -1647,6 +1744,13 @@ export interface FileRoutesById {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
+  '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
+  '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
+  '/api/public/resident/purchases': typeof ApiPublicResidentPurchasesRoute
+  '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
+  '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
+  '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1665,6 +1769,9 @@ export interface FileRoutesById {
   '/_authenticated/vendor/teams/': typeof AuthenticatedVendorTeamsIndexRoute
   '/_authenticated/vendor/zones/': typeof AuthenticatedVendorZonesIndexRoute
   '/_authenticated/vendors/$id/': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/purchases_/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
+  '/api/public/resident/purchases_/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/purchases_/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1777,6 +1884,7 @@ export interface FileRouteTypes {
     | '/vendor/tokens'
     | '/vendor/transactions'
     | '/vendors/new'
+    | '/api/public/version'
     | '/agents/'
     | '/configurations/'
     | '/landlords/'
@@ -1819,6 +1927,13 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/home'
+    | '/api/public/resident/notifications'
+    | '/api/public/resident/profile'
+    | '/api/public/resident/purchases'
+    | '/api/public/resident/requests'
+    | '/api/public/resident/sign-in'
+    | '/api/public/resident/sign-out'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1837,6 +1952,9 @@ export interface FileRouteTypes {
     | '/vendor/teams/'
     | '/vendor/zones/'
     | '/vendors/$id/'
+    | '/api/public/resident/purchases/$id'
+    | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/purchases/$id/retry'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1939,6 +2057,7 @@ export interface FileRouteTypes {
     | '/vendor/tokens'
     | '/vendor/transactions'
     | '/vendors/new'
+    | '/api/public/version'
     | '/agents'
     | '/configurations'
     | '/landlords'
@@ -1981,6 +2100,13 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/home'
+    | '/api/public/resident/notifications'
+    | '/api/public/resident/profile'
+    | '/api/public/resident/purchases'
+    | '/api/public/resident/requests'
+    | '/api/public/resident/sign-in'
+    | '/api/public/resident/sign-out'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1999,6 +2125,9 @@ export interface FileRouteTypes {
     | '/vendor/teams'
     | '/vendor/zones'
     | '/vendors/$id'
+    | '/api/public/resident/purchases/$id'
+    | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/purchases/$id/retry'
   id:
     | '__root__'
     | '/'
@@ -2110,6 +2239,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendor/tokens'
     | '/_authenticated/vendor/transactions'
     | '/_authenticated/vendors/new'
+    | '/api/public/version'
     | '/_authenticated/agents/'
     | '/_authenticated/configurations/'
     | '/_authenticated/landlords/'
@@ -2152,6 +2282,13 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/home'
+    | '/api/public/resident/notifications'
+    | '/api/public/resident/profile'
+    | '/api/public/resident/purchases'
+    | '/api/public/resident/requests'
+    | '/api/public/resident/sign-in'
+    | '/api/public/resident/sign-out'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2170,6 +2307,9 @@ export interface FileRouteTypes {
     | '/_authenticated/vendor/teams/'
     | '/_authenticated/vendor/zones/'
     | '/_authenticated/vendors/$id/'
+    | '/api/public/resident/purchases_/$id'
+    | '/api/public/resident/purchases_/quote'
+    | '/api/public/resident/purchases_/$id/retry'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2182,6 +2322,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   VendorRegisterRoute: typeof VendorRegisterRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksNcbaRetryDrainRoute: typeof ApiPublicHooksNcbaRetryDrainRoute
   ApiPublicMpesaB2cResultRoute: typeof ApiPublicMpesaB2cResultRoute
   ApiPublicMpesaB2cTimeoutRoute: typeof ApiPublicMpesaB2cTimeoutRoute
@@ -2190,10 +2331,19 @@ export interface RootRouteChildren {
   ApiPublicMpesaPaygCallbackRoute: typeof ApiPublicMpesaPaygCallbackRoute
   ApiPublicMpesaStkCallbackRoute: typeof ApiPublicMpesaStkCallbackRoute
   ApiPublicNcbaNotificationRoute: typeof ApiPublicNcbaNotificationRoute
+  ApiPublicResidentHomeRoute: typeof ApiPublicResidentHomeRoute
+  ApiPublicResidentNotificationsRoute: typeof ApiPublicResidentNotificationsRoute
+  ApiPublicResidentProfileRoute: typeof ApiPublicResidentProfileRoute
+  ApiPublicResidentPurchasesRoute: typeof ApiPublicResidentPurchasesRoute
+  ApiPublicResidentRequestsRoute: typeof ApiPublicResidentRequestsRoute
+  ApiPublicResidentSignInRoute: typeof ApiPublicResidentSignInRoute
+  ApiPublicResidentSignOutRoute: typeof ApiPublicResidentSignOutRoute
   ApiPublicSidianNotificationRoute: typeof ApiPublicSidianNotificationRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicResidentPurchasesIdRoute: typeof ApiPublicResidentPurchasesIdRouteWithChildren
+  ApiPublicResidentPurchasesQuoteRoute: typeof ApiPublicResidentPurchasesQuoteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -3052,6 +3202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedZonesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/agents/$id/': {
       id: '/_authenticated/agents/$id/'
       path: '/$id'
@@ -3353,6 +3510,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNcbaNotificationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/resident/home': {
+      id: '/api/public/resident/home'
+      path: '/api/public/resident/home'
+      fullPath: '/api/public/resident/home'
+      preLoaderRoute: typeof ApiPublicResidentHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/notifications': {
+      id: '/api/public/resident/notifications'
+      path: '/api/public/resident/notifications'
+      fullPath: '/api/public/resident/notifications'
+      preLoaderRoute: typeof ApiPublicResidentNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/profile': {
+      id: '/api/public/resident/profile'
+      path: '/api/public/resident/profile'
+      fullPath: '/api/public/resident/profile'
+      preLoaderRoute: typeof ApiPublicResidentProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/purchases': {
+      id: '/api/public/resident/purchases'
+      path: '/api/public/resident/purchases'
+      fullPath: '/api/public/resident/purchases'
+      preLoaderRoute: typeof ApiPublicResidentPurchasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/requests': {
+      id: '/api/public/resident/requests'
+      path: '/api/public/resident/requests'
+      fullPath: '/api/public/resident/requests'
+      preLoaderRoute: typeof ApiPublicResidentRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/sign-in': {
+      id: '/api/public/resident/sign-in'
+      path: '/api/public/resident/sign-in'
+      fullPath: '/api/public/resident/sign-in'
+      preLoaderRoute: typeof ApiPublicResidentSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/sign-out': {
+      id: '/api/public/resident/sign-out'
+      path: '/api/public/resident/sign-out'
+      fullPath: '/api/public/resident/sign-out'
+      preLoaderRoute: typeof ApiPublicResidentSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sidian/notification': {
       id: '/api/public/sidian/notification'
       path: '/api/public/sidian/notification'
@@ -3380,6 +3586,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/lovable/email/transactional/preview'
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/purchases_/$id': {
+      id: '/api/public/resident/purchases_/$id'
+      path: '/api/public/resident/purchases/$id'
+      fullPath: '/api/public/resident/purchases/$id'
+      preLoaderRoute: typeof ApiPublicResidentPurchasesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/purchases_/quote': {
+      id: '/api/public/resident/purchases_/quote'
+      path: '/api/public/resident/purchases/quote'
+      fullPath: '/api/public/resident/purchases/quote'
+      preLoaderRoute: typeof ApiPublicResidentPurchasesQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/purchases_/$id/retry': {
+      id: '/api/public/resident/purchases_/$id/retry'
+      path: '/retry'
+      fullPath: '/api/public/resident/purchases/$id/retry'
+      preLoaderRoute: typeof ApiPublicResidentPurchasesIdRetryRouteImport
+      parentRoute: typeof ApiPublicResidentPurchasesIdRoute
     }
   }
 }
@@ -3813,6 +4040,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicResidentPurchasesIdRouteChildren {
+  ApiPublicResidentPurchasesIdRetryRoute: typeof ApiPublicResidentPurchasesIdRetryRoute
+}
+
+const ApiPublicResidentPurchasesIdRouteChildren: ApiPublicResidentPurchasesIdRouteChildren =
+  {
+    ApiPublicResidentPurchasesIdRetryRoute:
+      ApiPublicResidentPurchasesIdRetryRoute,
+  }
+
+const ApiPublicResidentPurchasesIdRouteWithChildren =
+  ApiPublicResidentPurchasesIdRoute._addFileChildren(
+    ApiPublicResidentPurchasesIdRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -3823,6 +4065,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   VendorRegisterRoute: VendorRegisterRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksNcbaRetryDrainRoute: ApiPublicHooksNcbaRetryDrainRoute,
   ApiPublicMpesaB2cResultRoute: ApiPublicMpesaB2cResultRoute,
   ApiPublicMpesaB2cTimeoutRoute: ApiPublicMpesaB2cTimeoutRoute,
@@ -3831,10 +4074,20 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMpesaPaygCallbackRoute: ApiPublicMpesaPaygCallbackRoute,
   ApiPublicMpesaStkCallbackRoute: ApiPublicMpesaStkCallbackRoute,
   ApiPublicNcbaNotificationRoute: ApiPublicNcbaNotificationRoute,
+  ApiPublicResidentHomeRoute: ApiPublicResidentHomeRoute,
+  ApiPublicResidentNotificationsRoute: ApiPublicResidentNotificationsRoute,
+  ApiPublicResidentProfileRoute: ApiPublicResidentProfileRoute,
+  ApiPublicResidentPurchasesRoute: ApiPublicResidentPurchasesRoute,
+  ApiPublicResidentRequestsRoute: ApiPublicResidentRequestsRoute,
+  ApiPublicResidentSignInRoute: ApiPublicResidentSignInRoute,
+  ApiPublicResidentSignOutRoute: ApiPublicResidentSignOutRoute,
   ApiPublicSidianNotificationRoute: ApiPublicSidianNotificationRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicResidentPurchasesIdRoute:
+    ApiPublicResidentPurchasesIdRouteWithChildren,
+  ApiPublicResidentPurchasesQuoteRoute: ApiPublicResidentPurchasesQuoteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

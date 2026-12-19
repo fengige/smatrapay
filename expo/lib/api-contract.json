@@ -1,0 +1,1022 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "createResidentRequest",
+      "method": "POST",
+      "path": "/api/public/resident/requests",
+      "file": "src/routes/api/public/resident/requests.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "issueType": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "meterId",
+          "issueType",
+          "priority",
+          "description"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requestNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestNumber"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getResidentHome",
+      "method": "GET",
+      "path": "/api/public/resident/home",
+      "file": "src/routes/api/public/resident/home.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "paidThisMonth": {
+            "type": "number"
+          },
+          "activeRequests": {
+            "type": "number"
+          },
+          "unreadNotifications": {
+            "type": "number"
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "meterNumber": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unitNumber": {
+                  "type": "string"
+                },
+                "propertyName": {
+                  "type": "string"
+                },
+                "pricePerUnit": {
+                  "type": "number"
+                },
+                "lastPurchaseAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "meterNumber",
+                "type",
+                "status",
+                "unitNumber",
+                "propertyName",
+                "pricePerUnit",
+                "lastPurchaseAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recentPurchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "meterNumber": {
+                  "type": "string"
+                },
+                "meterType": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "receipt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "meterNumber",
+                "meterType",
+                "amount",
+                "status",
+                "createdAt",
+                "receipt",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "paidThisMonth",
+          "activeRequests",
+          "unreadNotifications",
+          "meters",
+          "recentPurchases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getResidentProfile",
+      "method": "GET",
+      "path": "/api/public/resident/profile",
+      "file": "src/routes/api/public/resident/profile.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "address",
+          "username"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getResidentPurchase",
+      "method": "GET",
+      "path": "/api/public/resident/purchases/$id",
+      "file": "src/routes/api/public/resident/purchases_.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "meterNumber": {
+            "type": "string"
+          },
+          "meterType": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "units": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "netAmount": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "units",
+                  "netAmount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "meterNumber",
+          "meterType",
+          "amount",
+          "status",
+          "createdAt",
+          "receipt",
+          "error",
+          "phone",
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listResidentNotifications",
+      "method": "GET",
+      "path": "/api/public/resident/notifications",
+      "file": "src/routes/api/public/resident/notifications.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "message": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "readAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "message",
+                "readAt",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "notifications"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listResidentPurchases",
+      "method": "GET",
+      "path": "/api/public/resident/purchases",
+      "file": "src/routes/api/public/resident/purchases.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "meterNumber": {
+                  "type": "string"
+                },
+                "meterType": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "receipt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "meterNumber",
+                "meterType",
+                "amount",
+                "status",
+                "createdAt",
+                "receipt",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "purchases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listResidentRequests",
+      "method": "GET",
+      "path": "/api/public/resident/requests",
+      "file": "src/routes/api/public/resident/requests.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "requestNumber": {
+                  "type": "string"
+                },
+                "issueType": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "priority": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "requestNumber",
+                "issueType",
+                "status",
+                "priority",
+                "description",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "markResidentNotificationsRead",
+      "method": "POST",
+      "path": "/api/public/resident/notifications",
+      "file": "src/routes/api/public/resident/notifications.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quoteResidentPurchase",
+      "method": "POST",
+      "path": "/api/public/resident/purchases/quote",
+      "file": "src/routes/api/public/resident/purchases_.quote.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 150000
+          }
+        },
+        "required": [
+          "meterId",
+          "amount"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "totalToPay": {
+            "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
+          },
+          "commissionAmount": {
+            "type": "number"
+          },
+          "vatAmount": {
+            "type": "number"
+          },
+          "estimatedUnits": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pricePerUnit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalToPay",
+          "netAmount",
+          "commissionAmount",
+          "vatAmount",
+          "estimatedUnits",
+          "pricePerUnit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "residentSignIn",
+      "method": "POST",
+      "path": "/api/public/resident/sign-in",
+      "file": "src/routes/api/public/resident/sign-in.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "codeRequired": {
+            "type": "boolean"
+          },
+          "accessToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refreshToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "codeRequired",
+          "accessToken",
+          "refreshToken",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "residentSignOut",
+      "method": "POST",
+      "path": "/api/public/resident/sign-out",
+      "file": "src/routes/api/public/resident/sign-out.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "retryResidentPurchase",
+      "method": "POST",
+      "path": "/api/public/resident/purchases/$id/retry",
+      "file": "src/routes/api/public/resident/purchases_.$id.retry.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startResidentPurchase",
+      "method": "POST",
+      "path": "/api/public/resident/purchases",
+      "file": "src/routes/api/public/resident/purchases.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 150000
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 15
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "meterId",
+          "amount",
+          "phone",
+          "requestId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateResidentProfile",
+      "method": "PATCH",
+      "path": "/api/public/resident/profile",
+      "file": "src/routes/api/public/resident/profile.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/resident.ts": "sha256:106938766d3a6010d406a04d5668ae2aa0a904711781195bea4c5ed4997cf419",
+    "src/lib/ncba.server.ts": "sha256:b4bdcb335ff70b7ba4fa96655c1566fcca56cc507eb9fd83553bcd49ad7c779a",
+    "src/lib/payg-payment.server.ts": "sha256:fd57de79b845e8a42d9502b2c05447bf0d63615fd40a0a16a33fc851ba4b97d9",
+    "src/lib/resident-api.server.ts": "sha256:3578d3773389005d654dc6fd9f7a4ae314c4da5c1e4da157c5312b75e865fc4e",
+    "src/lib/resident-portal.server.ts": "sha256:1591cfd55df203b25d7fc0660bf4e48103a0bf3d6653e3bc6d78500ad7de3f51",
+    "src/lib/resident-purchase.server.ts": "sha256:e7e6f47719636c10bb5cd7d3f4abfb8bf23d1c63bbcf3654b2b5722f675e8ff4",
+    "src/lib/sidian.server.ts": "sha256:7dda2599bab8a53ca5dc63d3bf35dfe4faa10851d1d760c41bae424b920d15ed",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/hooks/ncba-retry-drain.ts": "sha256:0e02b68e12d5e649e4c3eea48dcfa35f6c47e27c6a6c18a18a5e46658d6439c2",
+    "src/routes/api/public/mpesa/b2c-result.ts": "sha256:a95a1943d5149db6e7f14fc3d4d9f57ab569cf5a93e02a613090fc1f6b41c661",
+    "src/routes/api/public/mpesa/b2c-timeout.ts": "sha256:cd819fe124f47d49a700a669b64ed606d12c68c7ecbbc7c86a0a5df6df0fb133",
+    "src/routes/api/public/mpesa/c2b-confirmation.ts": "sha256:ca5ceac7538a191901475ee858011580843e7a927584ca034ee1a4e131ca213e",
+    "src/routes/api/public/mpesa/c2b-validation.ts": "sha256:b7fdce44a3a17e64e7345c410f22dda56ccef3782a453f0bee5440e591cf0871",
+    "src/routes/api/public/mpesa/payg-callback.ts": "sha256:17037a02dd347aa4581fdc2f63faeca78717af35d215dc6335e1300306e41666",
+    "src/routes/api/public/mpesa/stk-callback.ts": "sha256:2854c10b65ccda4b780dd40317e331538e575d4614c7137b24e62905de334034",
+    "src/routes/api/public/ncba/notification.ts": "sha256:6bf1838713d7984513d88233f4932b62d76e828421ed901e39b823e647dc06cc",
+    "src/routes/api/public/resident/home.ts": "sha256:8bb7c4776eb48fe794a5a2e4d7b83b89150c66b76c6fa3ef804cc903847cbd04",
+    "src/routes/api/public/resident/notifications.ts": "sha256:4a195c38b7c3a950429c595fdf6592835c92701c1db36fbd7ceeaddbbaddbdf0",
+    "src/routes/api/public/resident/profile.ts": "sha256:c07e53d994d3f93b063c4ba22a0ae7ff5628acd399e444e02f3fd47b71aa650a",
+    "src/routes/api/public/resident/purchases.ts": "sha256:44f14aad49110fc05c8934de701ccfeba6c4418907e07d93c3092318e6625ae6",
+    "src/routes/api/public/resident/purchases_.$id.retry.ts": "sha256:a2ac211e787f29f27924ced3cf1bdce7a9b3b51713b9774d5cd457a92d4bd86e",
+    "src/routes/api/public/resident/purchases_.$id.ts": "sha256:cf3939a6ecbc2dfbb826e956f5487b8a7277127dfddf36b2e85080cf5ff06a11",
+    "src/routes/api/public/resident/purchases_.quote.ts": "sha256:3df20facc4548a58fceba8e6c349e8ff4243528356a3adfbde398c9b1ca4d12b",
+    "src/routes/api/public/resident/requests.ts": "sha256:1c0ea06d29234e5d88d59f05f628f1b74991ec107b2869a2320be6445f9261cd",
+    "src/routes/api/public/resident/sign-in.ts": "sha256:83ad4b362912a5fe6f937694cad2a47b2db21c4f43892a6a9816d5bfb59d3391",
+    "src/routes/api/public/resident/sign-out.ts": "sha256:8a7541936098074d3b7223d625eeed0396ea66bee7010fee3e3993759fa5a0f2",
+    "src/routes/api/public/sidian/notification.ts": "sha256:a453608a68e54e8c92aaaf5412a20a188ef46f8cc530fe62705211a9b92db93a",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

@@ -8,13 +8,14 @@ import path from "node:path";
 import { loadEnv } from "vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { apiContractPlugin } from "./scripts/api-contract";
 
 // Server routes (email webhooks) need non-VITE_ env vars in process.env.
 Object.assign(process.env, loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), ""));
 
 export default defineConfig({
   vite: {
-    plugins: [VitePWA({
+    plugins: [apiContractPlugin(), VitePWA({
       strategies: "generateSW",
       filename: "sw.js",
       outDir: "dist/client",
