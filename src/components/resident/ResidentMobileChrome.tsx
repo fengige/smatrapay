@@ -54,6 +54,9 @@ export function useResidentConnection() {
   return online;
 }
 
+const RESIDENT_LIVE_REFRESH_MS = 30_000;
+const RESIDENT_LIVE_KEYS = ["resident-home", "resident-purchases", "resident-statement"];
+
 export function ResidentConnectionBanner() {
   const online = useResidentConnection();
   const qc = useQueryClient();
@@ -61,7 +64,12 @@ export function ResidentConnectionBanner() {
   useEffect(() => {
     const refresh = () => { void qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("resident-") }); void router.invalidate(); };
     window.addEventListener("online", refresh);
-    return () => window.removeEventListener("online", refresh);
+    // Meters, payments and requests also change from the resident's phone app: re-read the lists on screen while this tab is visible.
+    const live = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      void qc.invalidateQueries({ predicate: (q) => RESIDENT_LIVE_KEYS.includes(String(q.queryKey[0])) || (q.queryKey[0] === "jobs" && q.queryKey[1] === "customer") });
+    }, RESIDENT_LIVE_REFRESH_MS);
+    return () => { window.removeEventListener("online", refresh); window.clearInterval(live); };
   }, [qc, router]);
   return online ? null : <div role="status" className="flex items-start gap-2 border-b border-border bg-muted px-4 py-3 text-sm"><WifiOff className="mt-0.5 size-4 shrink-0" /><p>You’re offline. Connect to refresh your account, make payments or save changes.</p></div>;
 }
