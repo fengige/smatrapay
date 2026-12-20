@@ -29,10 +29,27 @@ async function listRows({ supabase }: Ctx) {
   return (data ?? []) as ChatListRow[];
 }
 
+/** How many of each chat's unread messages come from people the caller blocked, so they neither count nor alert. */
+async function hiddenUnread({ supabase, userId }: Ctx, rows: ChatListRow[], blocked: ReadonlySet<string>) {
+  const hidden = new Map<string, number>();
+  const affected = rows.filter((r) => r.is_active && (r.unread_count ?? 0) > 0);
+  if (blocked.size === 0 || affected.length === 0) return hidden;
+  const mine = await supabase.from("chat_participants").select("conversation_id, last_read_at").eq("user_id", userId).in("conversation_id", affected.map((r) => r.id));
+  check(mine.error);
+  await Promise.all((mine.data ?? []).map(async (p) => {
+    const { count, error } = await supabase.from("chat_messages").select("id", { count: "exact", head: true })
+      .eq("conversation_id", p.conversation_id).in("sender_id", [...blocked]).neq("message_type", "system").eq("is_deleted", false).gt("created_at", p.last_read_at);
+    check(error);
+    hidden.set(p.conversation_id, count ?? 0);
+  }));
+  return hidden;
+}
+
 export async function residentChats(ctx: Ctx) {
   const [rows, blocked] = await Promise.all([listRows(ctx), blockedIds(ctx)]);
-  const chats = rows.map((row) => toChat(row, blocked));
-  return { chats, unreadTotal: unreadTotal(chats) };
+  const hidden = await hiddenUnread(ctx, rows, blocked);
+  const chats = rows.map((row) => toChat(row, blocked, hidden.get(row.id) ?? 0));
+  return { chats, unreadTotal: unreadTotal(chats.map((chat, i) => ({ ...chat, archived: !!rows[i]?.is_archived }))) };
 }
 
 export async function residentChatThread(ctx: Ctx, input: { id: string; before?: string | undefined }) {
@@ -47,24 +64,37 @@ export async function residentChatThread(ctx: Ctx, input: { id: string; before?:
   check(members.error); check(me.error);
   const names = new Map((members.data ?? []).map((m) => [m.user_id, m.name || "Member"]));
 
-  let query = supabase.from("chat_messages").select(MESSAGE_FIELDS).eq("conversation_id", input.id)
-    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE + 1);
+  let before: { id: string; created_at: string } | null = null;
   if (input.before) {
     // The cursor is a message the caller can read; its exact stored time keeps pages from skipping or repeating.
     const cursor = await supabase.from("chat_messages").select("id, created_at").eq("id", input.before).eq("conversation_id", input.id).maybeSingle();
     check(cursor.error);
     if (!cursor.data) throw apiError(404, "Message not found");
-    query = query.or(`created_at.lt.${cursor.data.created_at},and(created_at.eq.${cursor.data.created_at},id.lt.${cursor.data.id})`);
+    before = cursor.data;
   }
-  if (me.data?.cleared_at) query = query.gt("created_at", me.data.cleared_at);
-  const page = await query;
-  check(page.error);
-  const found = (page.data ?? []) as ChatMessageRow[];
+  // Blocked people's messages are dropped after reading, so keep reading until a page's worth can be shown.
+  const shown: ReturnType<typeof toMessages> = [];
+  let hasMore = true;
+  for (let round = 0; round < 5 && hasMore && shown.length < PAGE; round++) {
+    let query = supabase.from("chat_messages").select(MESSAGE_FIELDS).eq("conversation_id", input.id)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE + 1);
+    if (before) query = query.or(`created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},id.lt.${before.id})`);
+    if (me.data?.cleared_at) query = query.gt("created_at", me.data.cleared_at);
+    const page = await query;
+    check(page.error);
+    const found = (page.data ?? []) as ChatMessageRow[];
+    const rowsRead = found.slice(0, PAGE);
+    hasMore = found.length > PAGE;
+    // Newest first, as the phone's list draws them.
+    shown.push(...toMessages(rowsRead, userId, names, blocked));
+    const last = rowsRead[rowsRead.length - 1];
+    if (last) before = { id: last.id, created_at: last.created_at };
+  }
   return {
     chat: toChat(row, blocked),
-    // Newest first, as the phone's list draws them.
-    messages: toMessages(found.slice(0, PAGE), userId, names, blocked),
-    hasMore: found.length > PAGE,
+    messages: shown,
+    hasMore,
+    nextBefore: hasMore && before ? before.id : null,
     blocked: [...blocked].filter((id) => names.has(id)).map((id) => ({ userId: id, name: names.get(id) ?? "Member" })),
   };
 }

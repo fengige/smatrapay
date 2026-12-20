@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Failure, Icon, RowsSkeleton } from "@/components/app/parts";
 import { HeaderActions } from "@/components/native";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
@@ -33,7 +34,8 @@ export default function ChatScreen() {
   const { rings } = useChats();
   const [thread, setThread] = useState<GetResidentChatOutput | null>(null);
   const [older, setOlder] = useState<Message[]>([]);
-  const [olderMore, setOlderMore] = useState<boolean | null>(null);
+  // Where the next older page starts once one has been loaded; until then the first page says.
+  const [olderCursor, setOlderCursor] = useState<{ more: boolean; before: string | null } | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -71,7 +73,8 @@ export default function ChatScreen() {
     const seen = new Set(newest.map((m) => m.id));
     return [...newest, ...older.filter((m) => !seen.has(m.id))];
   }, [thread, older]);
-  const hasMore = olderMore ?? thread?.hasMore ?? false;
+  const hasMore = olderCursor ? olderCursor.more : (thread?.hasMore ?? false);
+  const nextBefore = olderCursor ? olderCursor.before : (thread?.nextBefore ?? null);
   const group = thread?.chat.kind !== "private";
 
   const rows = useMemo<Row[]>(() => [
@@ -84,13 +87,12 @@ export default function ChatScreen() {
   ], [drafts, messages, group]);
 
   const loadOlder = async () => {
-    const last = messages[messages.length - 1];
-    if (!hasMore || loadingOlder || !last) return;
+    if (!hasMore || loadingOlder || !nextBefore) return;
     setLoadingOlder(true);
     try {
-      const page = await getResidentChat({ id, before: last.id });
+      const page = await getResidentChat({ id, before: nextBefore });
       setOlder((current) => [...current, ...page.messages]);
-      setOlderMore(page.hasMore);
+      setOlderCursor({ more: page.hasMore, before: page.nextBefore });
     } catch (e) {
       if (!endSessionIfRefused(e)) toast.show({ message: "Earlier messages didn't load. Scroll up to try again." });
     } finally { setLoadingOlder(false); }
@@ -151,7 +153,7 @@ export default function ChatScreen() {
     try {
       await blockResidentChatMember({ chatId: id, userId: message.senderId });
       toast.show({ message: `${message.senderName} blocked` });
-      setOlder([]); setOlderMore(null);
+      setOlder([]); setOlderCursor(null);
       await load();
       void refreshChats();
     } catch (e) {
@@ -162,7 +164,7 @@ export default function ChatScreen() {
     try {
       await unblockResidentChatMember({ userId });
       toast.show({ message: `${name} unblocked` });
-      setOlder([]); setOlderMore(null);
+      setOlder([]); setOlderCursor(null);
       await load();
       void refreshChats();
     } catch (e) {
@@ -196,7 +198,11 @@ export default function ChatScreen() {
           onEndReached={() => void loadOlder()}
           onEndReachedThreshold={0.4}
           ItemSeparatorComponent={Gap}
-          ListEmptyComponent={<Text className="py-group text-center text-[15px] text-muted-foreground">No messages yet. Say hello.</Text>}
+          ListEmptyComponent={
+            hasMore
+              ? <Button variant="tinted" className="my-group self-center" onPress={() => void loadOlder()} disabled={loadingOlder}>Show earlier messages</Button>
+              : <Text className="py-group text-center text-[15px] text-muted-foreground">No messages yet. Say hello.</Text>
+          }
           ListFooterComponent={
             loadingOlder ? <ActivityIndicator color={c.primary} style={{ paddingVertical: space.item }} />
               : thread.blocked.length > 0 ? (

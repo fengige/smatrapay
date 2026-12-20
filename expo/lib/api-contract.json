@@ -282,13 +282,26 @@
               ],
               "additionalProperties": false
             }
+          },
+          "nextBefore": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "chat",
           "messages",
           "hasMore",
-          "blocked"
+          "blocked",
+          "nextBefore"
         ],
         "additionalProperties": false
       }
@@ -1555,12 +1568,12 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/resident-chat.ts": "sha256:bff3fff3f0bc9c4c1a9771b34cd22a14e13597ec78e9dc52a58a399d69e329dc",
+    "src/lib/api-schemas/resident-chat.ts": "sha256:3062f2479323e2789ffd0a2eef5e1fb28498763056b0695f290e6981dc123ab2",
     "src/lib/api-schemas/resident.ts": "sha256:106938766d3a6010d406a04d5668ae2aa0a904711781195bea4c5ed4997cf419",
     "src/lib/ncba.server.ts": "sha256:b4bdcb335ff70b7ba4fa96655c1566fcca56cc507eb9fd83553bcd49ad7c779a",
     "src/lib/payg-payment.server.ts": "sha256:fd57de79b845e8a42d9502b2c05447bf0d63615fd40a0a16a33fc851ba4b97d9",
     "src/lib/resident-api.server.ts": "sha256:3578d3773389005d654dc6fd9f7a4ae314c4da5c1e4da157c5312b75e865fc4e",
-    "src/lib/resident-chat.server.ts": "sha256:5909b984ec54748fba1a641174e756ff717ca88dfca167e3870e5cf0eb59c6b4",
+    "src/lib/resident-chat.server.ts": "sha256:9edff7c3cb52bbff83e51a560e22852012803743315c6fef013a4658c75f22f4",
     "src/lib/resident-portal.server.ts": "sha256:1591cfd55df203b25d7fc0660bf4e48103a0bf3d6653e3bc6d78500ad7de3f51",
     "src/lib/resident-purchase.server.ts": "sha256:e7e6f47719636c10bb5cd7d3f4abfb8bf23d1c63bbcf3654b2b5722f675e8ff4",
     "src/lib/sidian.server.ts": "sha256:7dda2599bab8a53ca5dc63d3bf35dfe4faa10851d1d760c41bae424b920d15ed",

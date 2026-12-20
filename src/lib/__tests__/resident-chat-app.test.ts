@@ -26,10 +26,18 @@ describe("resident phone app chat", () => {
     expect(toChat(row({ last_is_deleted: true }), new Set()).lastMessage).toBe("Message deleted");
   });
 
-  it("leaves muted chats out of the unread alert count and lets a removed member read but not send", () => {
-    const chats = [toChat(row(), new Set()), toChat(row({ id: "c2", is_muted: true, unread_count: 5 }), new Set())];
+  it("leaves muted and archived chats out of the unread alert count", () => {
+    const chats = [toChat(row(), new Set()), toChat(row({ id: "c2", is_muted: true, unread_count: 5 }), new Set()), { ...toChat(row({ id: "c3", unread_count: 4 }), new Set()), archived: true }];
     expect(unreadTotal(chats)).toBe(2);
-    expect(toChat(row({ is_active: false }), new Set()).canSend).toBe(false);
+  });
+
+  it("does not count a blocked person's unread messages", () => {
+    expect(toChat(row({ unread_count: 3 }), new Set(["staff"]), 3).unread).toBe(0);
+    expect(toChat(row({ unread_count: 3 }), new Set(["staff"]), 1).unread).toBe(2);
+  });
+
+  it("lists a chat the resident was removed from as read-only with nothing unread", () => {
+    expect(toChat(row({ is_active: false, unread_count: 9 }), new Set())).toMatchObject({ canSend: false, unread: 0 });
   });
 
   it("names a private chat after the other person", () => {

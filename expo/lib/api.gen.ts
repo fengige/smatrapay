@@ -63,6 +63,7 @@ export interface GetResidentChatOutput {
     userId: string;
     name: string;
   }[];
+  nextBefore: string | null;
 }
 export function getResidentChat(input: GetResidentChatInput): Promise<GetResidentChatOutput> {
   const { id, ...rest } = input;
