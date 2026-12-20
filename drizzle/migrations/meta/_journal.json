@@ -547,6 +547,20 @@
       "when": 1796375311693,
       "tag": "0077_auto_join_property_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797801999678,
+      "tag": "0078_chat_blocks",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797802117614,
+      "tag": "0079_chat_blocks_policy_performance",
+      "breakpoints": true
     }
   ]
 }

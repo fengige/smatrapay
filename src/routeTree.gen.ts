@@ -175,6 +175,8 @@ import { Route as ApiPublicMpesaC2bValidationRouteImport } from './routes/api/pu
 import { Route as ApiPublicMpesaPaygCallbackRouteImport } from './routes/api/public/mpesa/payg-callback'
 import { Route as ApiPublicMpesaStkCallbackRouteImport } from './routes/api/public/mpesa/stk-callback'
 import { Route as ApiPublicNcbaNotificationRouteImport } from './routes/api/public/ncba/notification'
+import { Route as ApiPublicResidentChatBlocksRouteImport } from './routes/api/public/resident/chat-blocks'
+import { Route as ApiPublicResidentChatsRouteImport } from './routes/api/public/resident/chats'
 import { Route as ApiPublicResidentHomeRouteImport } from './routes/api/public/resident/home'
 import { Route as ApiPublicResidentNotificationsRouteImport } from './routes/api/public/resident/notifications'
 import { Route as ApiPublicResidentProfileRouteImport } from './routes/api/public/resident/profile'
@@ -186,8 +188,13 @@ import { Route as ApiPublicSidianNotificationRouteImport } from './routes/api/pu
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicResidentChatsIdRouteImport } from './routes/api/public/resident/chats_.$id'
 import { Route as ApiPublicResidentPurchasesIdRouteImport } from './routes/api/public/resident/purchases_.$id'
 import { Route as ApiPublicResidentPurchasesQuoteRouteImport } from './routes/api/public/resident/purchases_.quote'
+import { Route as ApiPublicResidentChatMessagesIdReportRouteImport } from './routes/api/public/resident/chat-messages.$id.report'
+import { Route as ApiPublicResidentChatsIdMessagesRouteImport } from './routes/api/public/resident/chats_.$id.messages'
+import { Route as ApiPublicResidentChatsIdMuteRouteImport } from './routes/api/public/resident/chats_.$id.mute'
+import { Route as ApiPublicResidentChatsIdReadRouteImport } from './routes/api/public/resident/chats_.$id.read'
 import { Route as ApiPublicResidentPurchasesIdRetryRouteImport } from './routes/api/public/resident/purchases_.$id.retry'
 
 const IndexRoute = IndexRouteImport.update({
@@ -1155,6 +1162,17 @@ const ApiPublicNcbaNotificationRoute =
     path: '/api/public/ncba/notification',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicResidentChatBlocksRoute =
+  ApiPublicResidentChatBlocksRouteImport.update({
+    id: '/api/public/resident/chat-blocks',
+    path: '/api/public/resident/chat-blocks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentChatsRoute = ApiPublicResidentChatsRouteImport.update({
+  id: '/api/public/resident/chats',
+  path: '/api/public/resident/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicResidentHomeRoute = ApiPublicResidentHomeRouteImport.update({
   id: '/api/public/resident/home',
   path: '/api/public/resident/home',
@@ -1217,6 +1235,12 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicResidentChatsIdRoute =
+  ApiPublicResidentChatsIdRouteImport.update({
+    id: '/api/public/resident/chats_/$id',
+    path: '/api/public/resident/chats/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicResidentPurchasesIdRoute =
   ApiPublicResidentPurchasesIdRouteImport.update({
     id: '/api/public/resident/purchases_/$id',
@@ -1228,6 +1252,30 @@ const ApiPublicResidentPurchasesQuoteRoute =
     id: '/api/public/resident/purchases_/quote',
     path: '/api/public/resident/purchases/quote',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentChatMessagesIdReportRoute =
+  ApiPublicResidentChatMessagesIdReportRouteImport.update({
+    id: '/api/public/resident/chat-messages/$id/report',
+    path: '/api/public/resident/chat-messages/$id/report',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentChatsIdMessagesRoute =
+  ApiPublicResidentChatsIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => ApiPublicResidentChatsIdRoute,
+  } as any)
+const ApiPublicResidentChatsIdMuteRoute =
+  ApiPublicResidentChatsIdMuteRouteImport.update({
+    id: '/mute',
+    path: '/mute',
+    getParentRoute: () => ApiPublicResidentChatsIdRoute,
+  } as any)
+const ApiPublicResidentChatsIdReadRoute =
+  ApiPublicResidentChatsIdReadRouteImport.update({
+    id: '/read',
+    path: '/read',
+    getParentRoute: () => ApiPublicResidentChatsIdRoute,
   } as any)
 const ApiPublicResidentPurchasesIdRetryRoute =
   ApiPublicResidentPurchasesIdRetryRouteImport.update({
@@ -1388,6 +1436,8 @@ export interface FileRoutesByFullPath {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/chat-blocks': typeof ApiPublicResidentChatBlocksRoute
+  '/api/public/resident/chats': typeof ApiPublicResidentChatsRoute
   '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
   '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
   '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
@@ -1413,8 +1463,13 @@ export interface FileRoutesByFullPath {
   '/vendor/teams/': typeof AuthenticatedVendorTeamsIndexRoute
   '/vendor/zones/': typeof AuthenticatedVendorZonesIndexRoute
   '/vendors/$id/': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/chats/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
+  '/api/public/resident/chats/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
+  '/api/public/resident/chats/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
+  '/api/public/resident/chats/$id/read': typeof ApiPublicResidentChatsIdReadRoute
   '/api/public/resident/purchases/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRoutesByTo {
@@ -1561,6 +1616,8 @@ export interface FileRoutesByTo {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/chat-blocks': typeof ApiPublicResidentChatBlocksRoute
+  '/api/public/resident/chats': typeof ApiPublicResidentChatsRoute
   '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
   '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
   '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
@@ -1586,8 +1643,13 @@ export interface FileRoutesByTo {
   '/vendor/teams': typeof AuthenticatedVendorTeamsIndexRoute
   '/vendor/zones': typeof AuthenticatedVendorZonesIndexRoute
   '/vendors/$id': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/chats/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
+  '/api/public/resident/chats/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
+  '/api/public/resident/chats/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
+  '/api/public/resident/chats/$id/read': typeof ApiPublicResidentChatsIdReadRoute
   '/api/public/resident/purchases/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRoutesById {
@@ -1744,6 +1806,8 @@ export interface FileRoutesById {
   '/api/public/mpesa/payg-callback': typeof ApiPublicMpesaPaygCallbackRoute
   '/api/public/mpesa/stk-callback': typeof ApiPublicMpesaStkCallbackRoute
   '/api/public/ncba/notification': typeof ApiPublicNcbaNotificationRoute
+  '/api/public/resident/chat-blocks': typeof ApiPublicResidentChatBlocksRoute
+  '/api/public/resident/chats': typeof ApiPublicResidentChatsRoute
   '/api/public/resident/home': typeof ApiPublicResidentHomeRoute
   '/api/public/resident/notifications': typeof ApiPublicResidentNotificationsRoute
   '/api/public/resident/profile': typeof ApiPublicResidentProfileRoute
@@ -1769,8 +1833,13 @@ export interface FileRoutesById {
   '/_authenticated/vendor/teams/': typeof AuthenticatedVendorTeamsIndexRoute
   '/_authenticated/vendor/zones/': typeof AuthenticatedVendorZonesIndexRoute
   '/_authenticated/vendors/$id/': typeof AuthenticatedVendorsIdIndexRoute
+  '/api/public/resident/chats_/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases_/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases_/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
+  '/api/public/resident/chats_/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
+  '/api/public/resident/chats_/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
+  '/api/public/resident/chats_/$id/read': typeof ApiPublicResidentChatsIdReadRoute
   '/api/public/resident/purchases_/$id/retry': typeof ApiPublicResidentPurchasesIdRetryRoute
 }
 export interface FileRouteTypes {
@@ -1927,6 +1996,8 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/chat-blocks'
+    | '/api/public/resident/chats'
     | '/api/public/resident/home'
     | '/api/public/resident/notifications'
     | '/api/public/resident/profile'
@@ -1952,8 +2023,13 @@ export interface FileRouteTypes {
     | '/vendor/teams/'
     | '/vendor/zones/'
     | '/vendors/$id/'
+    | '/api/public/resident/chats/$id'
     | '/api/public/resident/purchases/$id'
     | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/chat-messages/$id/report'
+    | '/api/public/resident/chats/$id/messages'
+    | '/api/public/resident/chats/$id/mute'
+    | '/api/public/resident/chats/$id/read'
     | '/api/public/resident/purchases/$id/retry'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2100,6 +2176,8 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/chat-blocks'
+    | '/api/public/resident/chats'
     | '/api/public/resident/home'
     | '/api/public/resident/notifications'
     | '/api/public/resident/profile'
@@ -2125,8 +2203,13 @@ export interface FileRouteTypes {
     | '/vendor/teams'
     | '/vendor/zones'
     | '/vendors/$id'
+    | '/api/public/resident/chats/$id'
     | '/api/public/resident/purchases/$id'
     | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/chat-messages/$id/report'
+    | '/api/public/resident/chats/$id/messages'
+    | '/api/public/resident/chats/$id/mute'
+    | '/api/public/resident/chats/$id/read'
     | '/api/public/resident/purchases/$id/retry'
   id:
     | '__root__'
@@ -2282,6 +2365,8 @@ export interface FileRouteTypes {
     | '/api/public/mpesa/payg-callback'
     | '/api/public/mpesa/stk-callback'
     | '/api/public/ncba/notification'
+    | '/api/public/resident/chat-blocks'
+    | '/api/public/resident/chats'
     | '/api/public/resident/home'
     | '/api/public/resident/notifications'
     | '/api/public/resident/profile'
@@ -2307,8 +2392,13 @@ export interface FileRouteTypes {
     | '/_authenticated/vendor/teams/'
     | '/_authenticated/vendor/zones/'
     | '/_authenticated/vendors/$id/'
+    | '/api/public/resident/chats_/$id'
     | '/api/public/resident/purchases_/$id'
     | '/api/public/resident/purchases_/quote'
+    | '/api/public/resident/chat-messages/$id/report'
+    | '/api/public/resident/chats_/$id/messages'
+    | '/api/public/resident/chats_/$id/mute'
+    | '/api/public/resident/chats_/$id/read'
     | '/api/public/resident/purchases_/$id/retry'
   fileRoutesById: FileRoutesById
 }
@@ -2331,6 +2421,8 @@ export interface RootRouteChildren {
   ApiPublicMpesaPaygCallbackRoute: typeof ApiPublicMpesaPaygCallbackRoute
   ApiPublicMpesaStkCallbackRoute: typeof ApiPublicMpesaStkCallbackRoute
   ApiPublicNcbaNotificationRoute: typeof ApiPublicNcbaNotificationRoute
+  ApiPublicResidentChatBlocksRoute: typeof ApiPublicResidentChatBlocksRoute
+  ApiPublicResidentChatsRoute: typeof ApiPublicResidentChatsRoute
   ApiPublicResidentHomeRoute: typeof ApiPublicResidentHomeRoute
   ApiPublicResidentNotificationsRoute: typeof ApiPublicResidentNotificationsRoute
   ApiPublicResidentProfileRoute: typeof ApiPublicResidentProfileRoute
@@ -2342,8 +2434,10 @@ export interface RootRouteChildren {
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicResidentChatsIdRoute: typeof ApiPublicResidentChatsIdRouteWithChildren
   ApiPublicResidentPurchasesIdRoute: typeof ApiPublicResidentPurchasesIdRouteWithChildren
   ApiPublicResidentPurchasesQuoteRoute: typeof ApiPublicResidentPurchasesQuoteRoute
+  ApiPublicResidentChatMessagesIdReportRoute: typeof ApiPublicResidentChatMessagesIdReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -3510,6 +3604,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNcbaNotificationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/resident/chat-blocks': {
+      id: '/api/public/resident/chat-blocks'
+      path: '/api/public/resident/chat-blocks'
+      fullPath: '/api/public/resident/chat-blocks'
+      preLoaderRoute: typeof ApiPublicResidentChatBlocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/chats': {
+      id: '/api/public/resident/chats'
+      path: '/api/public/resident/chats'
+      fullPath: '/api/public/resident/chats'
+      preLoaderRoute: typeof ApiPublicResidentChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/resident/home': {
       id: '/api/public/resident/home'
       path: '/api/public/resident/home'
@@ -3587,6 +3695,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/resident/chats_/$id': {
+      id: '/api/public/resident/chats_/$id'
+      path: '/api/public/resident/chats/$id'
+      fullPath: '/api/public/resident/chats/$id'
+      preLoaderRoute: typeof ApiPublicResidentChatsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/resident/purchases_/$id': {
       id: '/api/public/resident/purchases_/$id'
       path: '/api/public/resident/purchases/$id'
@@ -3600,6 +3715,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/resident/purchases/quote'
       preLoaderRoute: typeof ApiPublicResidentPurchasesQuoteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/chat-messages/$id/report': {
+      id: '/api/public/resident/chat-messages/$id/report'
+      path: '/api/public/resident/chat-messages/$id/report'
+      fullPath: '/api/public/resident/chat-messages/$id/report'
+      preLoaderRoute: typeof ApiPublicResidentChatMessagesIdReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/chats_/$id/messages': {
+      id: '/api/public/resident/chats_/$id/messages'
+      path: '/messages'
+      fullPath: '/api/public/resident/chats/$id/messages'
+      preLoaderRoute: typeof ApiPublicResidentChatsIdMessagesRouteImport
+      parentRoute: typeof ApiPublicResidentChatsIdRoute
+    }
+    '/api/public/resident/chats_/$id/mute': {
+      id: '/api/public/resident/chats_/$id/mute'
+      path: '/mute'
+      fullPath: '/api/public/resident/chats/$id/mute'
+      preLoaderRoute: typeof ApiPublicResidentChatsIdMuteRouteImport
+      parentRoute: typeof ApiPublicResidentChatsIdRoute
+    }
+    '/api/public/resident/chats_/$id/read': {
+      id: '/api/public/resident/chats_/$id/read'
+      path: '/read'
+      fullPath: '/api/public/resident/chats/$id/read'
+      preLoaderRoute: typeof ApiPublicResidentChatsIdReadRouteImport
+      parentRoute: typeof ApiPublicResidentChatsIdRoute
     }
     '/api/public/resident/purchases_/$id/retry': {
       id: '/api/public/resident/purchases_/$id/retry'
@@ -4040,6 +4183,25 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicResidentChatsIdRouteChildren {
+  ApiPublicResidentChatsIdMessagesRoute: typeof ApiPublicResidentChatsIdMessagesRoute
+  ApiPublicResidentChatsIdMuteRoute: typeof ApiPublicResidentChatsIdMuteRoute
+  ApiPublicResidentChatsIdReadRoute: typeof ApiPublicResidentChatsIdReadRoute
+}
+
+const ApiPublicResidentChatsIdRouteChildren: ApiPublicResidentChatsIdRouteChildren =
+  {
+    ApiPublicResidentChatsIdMessagesRoute:
+      ApiPublicResidentChatsIdMessagesRoute,
+    ApiPublicResidentChatsIdMuteRoute: ApiPublicResidentChatsIdMuteRoute,
+    ApiPublicResidentChatsIdReadRoute: ApiPublicResidentChatsIdReadRoute,
+  }
+
+const ApiPublicResidentChatsIdRouteWithChildren =
+  ApiPublicResidentChatsIdRoute._addFileChildren(
+    ApiPublicResidentChatsIdRouteChildren,
+  )
+
 interface ApiPublicResidentPurchasesIdRouteChildren {
   ApiPublicResidentPurchasesIdRetryRoute: typeof ApiPublicResidentPurchasesIdRetryRoute
 }
@@ -4074,6 +4236,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMpesaPaygCallbackRoute: ApiPublicMpesaPaygCallbackRoute,
   ApiPublicMpesaStkCallbackRoute: ApiPublicMpesaStkCallbackRoute,
   ApiPublicNcbaNotificationRoute: ApiPublicNcbaNotificationRoute,
+  ApiPublicResidentChatBlocksRoute: ApiPublicResidentChatBlocksRoute,
+  ApiPublicResidentChatsRoute: ApiPublicResidentChatsRoute,
   ApiPublicResidentHomeRoute: ApiPublicResidentHomeRoute,
   ApiPublicResidentNotificationsRoute: ApiPublicResidentNotificationsRoute,
   ApiPublicResidentProfileRoute: ApiPublicResidentProfileRoute,
@@ -4085,9 +4249,12 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicResidentChatsIdRoute: ApiPublicResidentChatsIdRouteWithChildren,
   ApiPublicResidentPurchasesIdRoute:
     ApiPublicResidentPurchasesIdRouteWithChildren,
   ApiPublicResidentPurchasesQuoteRoute: ApiPublicResidentPurchasesQuoteRoute,
+  ApiPublicResidentChatMessagesIdReportRoute:
+    ApiPublicResidentChatMessagesIdReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

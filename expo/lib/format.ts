@@ -29,3 +29,12 @@ export const purchaseStatus = (status: string) => STATUS[status] ?? "In progress
 export const purchaseSettled = (status: string) => ["vended", "vend_failed", "payment_failed"].includes(status);
 
 export const words = (value: string) => value.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** A message's time as a chat shows it: the hour today, the day before that. */
+export function shortWhen(iso: string): string {
+  const at = new Date(iso);
+  const sameDay = at.toDateString() === new Date().toDateString();
+  return sameDay
+    ? at.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })
+    : at.toLocaleDateString("en-KE", { day: "numeric", month: "short" });
+}

@@ -6,6 +6,17 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface BlockResidentChatMemberInput {
+  chatId: string;
+  userId: string;
+}
+export interface BlockResidentChatMemberOutput {
+  ok: boolean;
+}
+export function blockResidentChatMember(input: BlockResidentChatMemberInput): Promise<BlockResidentChatMemberOutput> {
+  return api.post<BlockResidentChatMemberOutput>(`/api/public/resident/chat-blocks`, input);
+}
+
 export interface CreateResidentRequestInput {
   meterId: string;
   issueType: string;
@@ -17,6 +28,45 @@ export interface CreateResidentRequestOutput {
 }
 export function createResidentRequest(input: CreateResidentRequestInput): Promise<CreateResidentRequestOutput> {
   return api.post<CreateResidentRequestOutput>(`/api/public/resident/requests`, input);
+}
+
+export interface GetResidentChatInput {
+  id: string;
+  before?: string;
+}
+export interface GetResidentChatOutput {
+  chat: {
+    id: string;
+    kind: string;
+    title: string;
+    lastMessage: string | null;
+    lastMessageAt: string | null;
+    unread: number;
+    muted: boolean;
+    canSend: boolean;
+    members: number;
+  };
+  messages: {
+    id: string;
+    senderId: string;
+    senderName: string;
+    mine: boolean;
+    kind: string;
+    text: string | null;
+    attachmentName: string | null;
+    deleted: boolean;
+    edited: boolean;
+    createdAt: string;
+  }[];
+  hasMore: boolean;
+  blocked: {
+    userId: string;
+    name: string;
+  }[];
+}
+export function getResidentChat(input: GetResidentChatInput): Promise<GetResidentChatOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetResidentChatOutput>(`/api/public/resident/chats/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetResidentHomeOutput {
@@ -84,6 +134,24 @@ export function getResidentPurchase(input: GetResidentPurchaseInput): Promise<Ge
   return api.get<GetResidentPurchaseOutput>(`/api/public/resident/purchases/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListResidentChatsOutput {
+  chats: {
+    id: string;
+    kind: string;
+    title: string;
+    lastMessage: string | null;
+    lastMessageAt: string | null;
+    unread: number;
+    muted: boolean;
+    canSend: boolean;
+    members: number;
+  }[];
+  unreadTotal: number;
+}
+export function listResidentChats(): Promise<ListResidentChatsOutput> {
+  return api.get<ListResidentChatsOutput>(`/api/public/resident/chats`);
+}
+
 export interface ListResidentNotificationsOutput {
   notifications: {
     id: string;
@@ -128,6 +196,17 @@ export function listResidentRequests(): Promise<ListResidentRequestsOutput> {
   return api.get<ListResidentRequestsOutput>(`/api/public/resident/requests`);
 }
 
+export interface MarkResidentChatReadInput {
+  id: string;
+}
+export interface MarkResidentChatReadOutput {
+  ok: boolean;
+}
+export function markResidentChatRead(input: MarkResidentChatReadInput): Promise<MarkResidentChatReadOutput> {
+  const { id, ...rest } = input;
+  return api.post<MarkResidentChatReadOutput>(`/api/public/resident/chats/${encodeURIComponent(String(id))}/read`, rest);
+}
+
 export interface MarkResidentNotificationsReadOutput {
   ok: boolean;
 }
@@ -149,6 +228,18 @@ export interface QuoteResidentPurchaseOutput {
 }
 export function quoteResidentPurchase(input: QuoteResidentPurchaseInput): Promise<QuoteResidentPurchaseOutput> {
   return api.post<QuoteResidentPurchaseOutput>(`/api/public/resident/purchases/quote`, input);
+}
+
+export interface ReportResidentChatMessageInput {
+  id: string;
+  reason: string;
+}
+export interface ReportResidentChatMessageOutput {
+  ok: boolean;
+}
+export function reportResidentChatMessage(input: ReportResidentChatMessageInput): Promise<ReportResidentChatMessageOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReportResidentChatMessageOutput>(`/api/public/resident/chat-messages/${encodeURIComponent(String(id))}/report`, rest);
 }
 
 export interface ResidentSignInInput {
@@ -185,6 +276,39 @@ export function retryResidentPurchase(input: RetryResidentPurchaseInput): Promis
   return api.post<RetryResidentPurchaseOutput>(`/api/public/resident/purchases/${encodeURIComponent(String(id))}/retry`, rest);
 }
 
+export interface SendResidentChatMessageInput {
+  id: string;
+  text: string;
+}
+export interface SendResidentChatMessageOutput {
+  id: string;
+  senderId: string;
+  senderName: string;
+  mine: boolean;
+  kind: string;
+  text: string | null;
+  attachmentName: string | null;
+  deleted: boolean;
+  edited: boolean;
+  createdAt: string;
+}
+export function sendResidentChatMessage(input: SendResidentChatMessageInput): Promise<SendResidentChatMessageOutput> {
+  const { id, ...rest } = input;
+  return api.post<SendResidentChatMessageOutput>(`/api/public/resident/chats/${encodeURIComponent(String(id))}/messages`, rest);
+}
+
+export interface SetResidentChatMutedInput {
+  id: string;
+  muted: boolean;
+}
+export interface SetResidentChatMutedOutput {
+  ok: boolean;
+}
+export function setResidentChatMuted(input: SetResidentChatMutedInput): Promise<SetResidentChatMutedOutput> {
+  const { id, ...rest } = input;
+  return api.post<SetResidentChatMutedOutput>(`/api/public/resident/chats/${encodeURIComponent(String(id))}/mute`, rest);
+}
+
 export interface StartResidentPurchaseInput {
   meterId: string;
   amount: number;
@@ -198,6 +322,16 @@ export interface StartResidentPurchaseOutput {
 }
 export function startResidentPurchase(input: StartResidentPurchaseInput): Promise<StartResidentPurchaseOutput> {
   return api.post<StartResidentPurchaseOutput>(`/api/public/resident/purchases`, input);
+}
+
+export interface UnblockResidentChatMemberInput {
+  userId: string;
+}
+export interface UnblockResidentChatMemberOutput {
+  ok: boolean;
+}
+export function unblockResidentChatMember(input: UnblockResidentChatMemberInput): Promise<UnblockResidentChatMemberOutput> {
+  return api.delete<UnblockResidentChatMemberOutput>(`/api/public/resident/chat-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UpdateResidentProfileInput {

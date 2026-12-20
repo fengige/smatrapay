@@ -245,4 +245,7 @@
 - [x] Native resident app (expo/) sharing existing accounts and data: password sign-in with authenticator code, meters, M-Pesa token purchase and token slip, payments, requests, notifications, profile. Signed-in operations verified with a test resident; screens checked in Quick view.
 - [x] Stay signed in between app launches: the session from resident sign-in is kept encrypted by the phone auth client and renewed; sign-in, reopen and sign-out verified in Quick view (not yet on an Android phone).
 - [ ] Real resident sign-in, live M-Pesa purchase and Android phone install acceptance (blocked: needs a resident's own credentials/payment and a test build started after this change is saved).
-- [ ] App chat, request photos, Google/SMS sign-in, password reset and in-app privacy page (not built yet in the app; available on the web portal).
+- [x] App chat: Chat tab with unread badge, conversations, sending, earlier messages, mute, report and block; live refresh through the existing private chat doorbell; in-app alerts and background notifications. 4 rule tests pass; list, conversation, send, report, block/unblock and in-app alert checked in Quick view with sample chats; the real operations answered for a signed-in account with no chats and refused a signed-out caller.
+- [ ] App chat with a real resident in a real group, and on an Android phone (blocked: needs a resident's own sign-in and a test build).
+- [ ] Chat alerts when the app is fully closed (waits on the user's answer; needs a Google Firebase project connected).
+- [ ] Starting new chats/groups and opening attachments in the app; request photos, Google/SMS sign-in, password reset and in-app privacy page (not built yet in the app; available on the web portal).

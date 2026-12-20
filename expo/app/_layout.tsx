@@ -19,6 +19,7 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { ChatBell } from "../components/app/ChatBell";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { useSignedIn } from "../lib/session";
 
@@ -88,6 +89,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
+                {signedIn ? <ChatBell /> : null}
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
@@ -98,6 +100,7 @@ export default function RootLayout() {
                         <Stack.Screen name="purchase/[id]" options={{ headerShown: true, title: "Payment", headerBackTitle: "Back" }} />
                         <Stack.Screen name="new-request" options={{ headerShown: true, title: "New request", headerBackTitle: "Back" }} />
                         <Stack.Screen name="notifications" options={{ headerShown: true, title: "Notifications", headerBackTitle: "Back" }} />
+                        <Stack.Screen name="chat/[id]" options={{ headerShown: true, title: "Chat", headerBackTitle: "Back" }} />
                         <Stack.Screen name="edit-profile" options={{ headerShown: true, title: "My details", headerBackTitle: "Back" }} />
                       </Stack.Protected>
                       <Stack.Protected guard={!signedIn}>
