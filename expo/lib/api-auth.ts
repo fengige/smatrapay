@@ -1,7 +1,3 @@
-// lovable-skill: expo-backend-api@9. The default token getter; the project's auth skill replaces this file.
+// lovable-skill: supabase-auth-expo@1. A newer skill release replaces this file; extend behavior in app code.
 
-import { currentAccessToken } from "./session";
-
-export function getAccessToken(): Promise<string | null> {
-  return Promise.resolve(currentAccessToken());
-}
+export { getAccessToken } from "./supabase-auth";

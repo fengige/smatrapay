@@ -243,6 +243,6 @@
 
 ## Resident Android app (Dec 19)
 - [x] Native resident app (expo/) sharing existing accounts and data: password sign-in with authenticator code, meters, M-Pesa token purchase and token slip, payments, requests, notifications, profile. Signed-in operations verified with a test resident; screens checked in Quick view.
-- [ ] Stay signed in between app launches via the generated phone auth client (blocked: that client is written at the start of the next run; session is memory-only until then).
+- [x] Stay signed in between app launches: the session from resident sign-in is kept encrypted by the phone auth client and renewed; sign-in, reopen and sign-out verified in Quick view (not yet on an Android phone).
 - [ ] Real resident sign-in, live M-Pesa purchase and Android phone install acceptance (blocked: needs a resident's own credentials/payment and a test build started after this change is saved).
 - [ ] App chat, request photos, Google/SMS sign-in, password reset and in-app privacy page (not built yet in the app; available on the web portal).

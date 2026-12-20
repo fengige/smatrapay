@@ -74,7 +74,8 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  // Also the moment the saved sign-in is read, so a returning resident never sees the sign-in screen flash.
+  if (!entranceReady || signedIn === null) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.

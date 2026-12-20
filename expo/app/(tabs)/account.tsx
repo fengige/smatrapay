@@ -25,6 +25,7 @@ export default function AccountScreen() {
   const padding = useTabScreenInsets();
   const { data, error, loading, reload } = useApi(getResidentProfile, "load your details");
   const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState(false);
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={padding} refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={c.primary} />}>
       <ScreenTitle title="Account" />
@@ -40,7 +41,11 @@ export default function AccountScreen() {
           <Button variant="tinted" className="mt-inset" onPress={() => router.push("/edit-profile")}>Edit my details</Button>
         </>
       ) : null}
-      <Button variant="ghost" className="mt-group" disabled={leaving} onPress={() => { setLeaving(true); void signOut(); }}>{leaving ? "Signing out…" : "Sign out"}</Button>
+      {leaveError ? <Text className="mt-group text-[15px] text-destructive" accessibilityLiveRegion="polite">We couldn't sign you out. Check your connection and try again.</Text> : null}
+      <Button
+        variant="ghost" className={leaveError ? "mt-stack" : "mt-group"} disabled={leaving}
+        onPress={() => { setLeaving(true); setLeaveError(false); signOut().catch(() => { setLeaveError(true); setLeaving(false); }); }}
+      >{leaving ? "Signing out…" : "Sign out"}</Button>
     </ScrollView>
   );
 }
