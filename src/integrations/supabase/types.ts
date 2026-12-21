@@ -4748,6 +4748,38 @@ export type Database = {
       }
     }
     Views: {
+      bank_payment_records: {
+        Row: {
+          attempts: number | null
+          auto_retry_count: number | null
+          bank: string | null
+          bank_reference: string | null
+          bill_ref_number: string | null
+          business_short_code: string | null
+          created_at: string | null
+          error_code: string | null
+          error_message: string | null
+          id: string | null
+          meter_number: string | null
+          mobile: string | null
+          narrative: string | null
+          next_retry_at: string | null
+          payer_name: string | null
+          payment_status: string | null
+          processed_at: string | null
+          sms_status: string | null
+          source: string | null
+          status: string | null
+          token_id: string | null
+          trans_amount: number | null
+          trans_id: string | null
+          trans_time: string | null
+          trans_type: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       owner_commission_balances: {
         Row: {
           commission_liability: number | null

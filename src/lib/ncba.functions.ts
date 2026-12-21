@@ -104,8 +104,11 @@ export type BankSearch = z.input<typeof bankSearchSchema>;
 /** Strip PostgREST filter syntax characters from free text before using it in ilike/or(). */
 const clean = (s: string) => s.replace(/[%,()*\\]/g, " ").trim();
 
+/** Statuses listed under "Needs attention": money may have arrived without a token, or the payment failed. */
+export const PROBLEM_STATUSES = ["failed", "rejected", "retry_pending", "needs_review", "processing"];
+
 function applyBankFilters(q: any, f: z.output<typeof bankSearchSchema>) {
-  if (f.status === "problems") q = q.in("status", ["failed", "retry_pending", "needs_review", "processing"]);
+  if (f.status === "problems") q = q.in("status", PROBLEM_STATUSES);
   if (f.status === "completed") q = q.eq("status", "completed");
   if (f.rowStatus) q = q.eq("status", f.rowStatus);
   if (f.bank) q = q.eq("bank", f.bank);
@@ -175,7 +178,9 @@ async function filtered(supabase: any, select: string, f: z.output<typeof bankSe
     } else own = await vendorMeterNumbers(supabase, vendorId, column);
     nums = nums ? nums.filter((n) => own.includes(n)) : own;
   }
-  let q = supabase.from("bank_notifications").select(select, opts);
+  // Admins and vendors read bank notices together with M-Pesa transactions (RLS-bound view); landlords keep bank notices only.
+  const landlord = !!vendorId && column === "landlord_id";
+  let q = supabase.from(landlord ? "bank_notifications" : "bank_payment_records").select(landlord ? select : `source, ${select}`, opts);
   q = applyBankFilters(q, f);
   if (nums) q = q.in("meter_number", nums.length ? nums : ["__none__"]);
   // Wrapped: returning the builder from an async fn would execute it (it is thenable).
@@ -183,6 +188,8 @@ async function filtered(supabase: any, select: string, f: z.output<typeof bankSe
 }
 
 export type BankPaymentExportRow = NcbaPaymentRow & {
+  /** "mpesa" rows are M-Pesa transactions: shown for reference, never retried from this page. */
+  source: "bank" | "mpesa";
   commission_payer: "owner" | "resident" | null;
   payer_name: string | null;
   business_short_code: string | null;
@@ -226,6 +233,7 @@ async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow
   return rows.map((r) => {
     const t = r.token_id ? tokens.get(r.token_id) : null;
     return {
+      source: r.source === "mpesa" ? "mpesa" as const : "bank" as const,
       id: r.id, bank: r.bank ?? null, trans_id: r.trans_id, meter_number: r.meter_number ?? null,
       trans_time: r.trans_time, trans_amount: Number(r.trans_amount ?? 0),
       narrative: r.narrative, bill_ref_number: r.bill_ref_number, mobile: r.mobile, status: r.status,
@@ -257,10 +265,10 @@ export const searchBankPayments = createServerFn({ method: "POST" })
     const supabase = context.supabase as any;
     const start = (data.page - 1) * data.pageSize;
     let { q } = await filtered(supabase, COLS, data, { count: "exact" }, vendorId, column);
-    q = q.order("created_at", { ascending: data.sortDir === "asc" }).range(start, start + data.pageSize - 1);
+    q = q.order("created_at", { ascending: data.sortDir === "asc" }).order("id").range(start, start + data.pageSize - 1);
     const { data: rows, error, count } = await q;
     if (error) throw new Error(error.message);
-    const { data: banks } = column === "landlord_id" ? { data: [{ bank: "NCBA" }, { bank: "SIDIAN" }] } : await supabase.from("bank_notifications").select("bank").limit(1000);
+    const banks = column === "landlord_id" ? [{ bank: "NCBA" }, { bank: "SIDIAN" }] : [{ bank: "M-PESA" }, { bank: "NCBA" }, { bank: "SIDIAN" }];
     const bankOptions = [...new Set<string>((banks ?? []).map((b: any) => b.bank).filter(Boolean))].sort();
     return { rows: await mapRows(supabase, rows ?? []), total: count ?? 0, bankOptions };
   });

@@ -22,10 +22,10 @@ export const EXPORT_COLUMNS: { header: string; value: (r: BankPaymentExportRow) 
   { header: "VAT on Commission %", value: (r) => r.vat_on_commission_percentage },
   { header: "VAT on Commission (KES)", value: (r) => r.vat_on_commission_amount },
   { header: "Net Amount (KES)", value: (r) => r.net_amount },
-  { header: "Token Status", value: (r) => (r.status === "completed" ? "Generated" : "Not generated") },
+  { header: "Token Status", value: (r) => ((r.source === "mpesa" ? !!r.token : r.status === "completed") ? "Generated" : "Not generated") },
   { header: "SMS Status", value: (r) => r.sms_status },
   { header: "Reason", value: (r) => r.error_message },
-  { header: "Attempts", value: (r) => r.attempts },
+  { header: "Attempts", value: (r) => (r.source === "mpesa" ? null : r.attempts) },
 ];
 
 export function toCsv(rows: BankPaymentExportRow[]): string {

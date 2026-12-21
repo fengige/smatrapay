@@ -5,7 +5,7 @@ export const Route = createFileRoute("/_authenticated/vendor/bank-payments")({
   head: () => ({
     meta: [
       { title: "Bank Payments | SmatraPay Vendor" },
-      { name: "description", content: "NCBA and Sidian payments for your meters, failed token generation reasons, retries, search and export." },
+      { name: "description", content: "NCBA, Sidian and M-Pesa payments for your meters, failed token generation reasons, retries, search and export." },
       { property: "og:title", content: "Bank Payments | SmatraPay Vendor" },
       { property: "og:description", content: "Review, search and export bank payments and retry token generation." },
       { property: "og:type", content: "website" },

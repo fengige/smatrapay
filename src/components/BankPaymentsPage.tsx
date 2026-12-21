@@ -18,6 +18,8 @@ import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   failed: { label: "Failed", cls: "bg-destructive/10 text-destructive" },
+  rejected: { label: "Rejected", cls: "bg-destructive/10 text-destructive" },
+  pending: { label: "Awaiting payment", cls: "bg-secondary text-foreground" },
   retry_pending: { label: "Retry queued", cls: "bg-amber-500/15 text-amber-700" },
   needs_review: { label: "Needs review", cls: "bg-orange-500/15 text-orange-700" },
   processing: { label: "Processing", cls: "bg-secondary text-foreground" },
@@ -175,7 +177,7 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
     <PortalLayout
       roles={[portal]}
       title="Bank Payments"
-      description="Payments received from NCBA and Sidian Bank, why a token failed, and retries"
+      description={portal === "landlord" ? "Payments received from NCBA and Sidian Bank, why a token failed, and retries" : "Payments from NCBA, Sidian Bank and M-Pesa, why a payment or token failed, and retries"}
       actions={
         <div className="flex flex-wrap gap-2">
           {portal === "admin" && <button type="button" onClick={() => dueMutation.mutate()} disabled={dueMutation.isPending}
@@ -301,7 +303,7 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
               )}
               {!isLoading && !isError && rows.length === 0 && (
                 <tr><td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
-                  {q || activeCount ? "No payments match your search." : filter === "problems" ? "No bank payments need attention." : "No bank payments yet."}
+                  {q || activeCount ? "No payments match your search." : filter === "problems" ? "No payments need attention." : "No payments yet."}
                 </td></tr>
               )}
               {rows.map((r) => {
@@ -323,7 +325,9 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
                       )}
                     </td>
                     <td className="px-4 py-3 max-w-xs">
-                      {r.status === "completed" ? (
+                      {r.source === "mpesa" && r.status !== "failed" ? (
+                        <span className="text-xs text-muted-foreground">{r.token ? `Token ${r.token}` : (r.narrative ?? "—")}</span>
+                      ) : r.status === "completed" ? (
                         <span className="text-xs text-muted-foreground">Token {r.token ?? "—"} · SMS: {r.sms_status ?? "—"}</span>
                       ) : (
                         <>
@@ -336,9 +340,9 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
                         </>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">{r.attempts} total · {r.auto_retry_count} automatic</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{r.source === "mpesa" ? "—" : `${r.attempts} total · ${r.auto_retry_count} automatic`}</td>
                     <td className="px-4 py-3 text-right">
-                      {r.status !== "completed" && r.status !== "processing" && (
+                      {r.source !== "mpesa" && r.status !== "completed" && r.status !== "processing" && (
                         <div className="flex justify-end gap-2">
                           {canCorrectBankPayment(r) && <Button type="button" variant="outline" size="sm" onClick={() => openRetry(r, true)}><Pencil /> Edit meter</Button>}
                           <Button type="button" size="sm" onClick={() => openRetry(r, false)}><RotateCcw /> Retry</Button>

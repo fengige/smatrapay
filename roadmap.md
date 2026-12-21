@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Bank Payments (admin + vendor): M-Pesa payment requests and Pay Bill confirmations listed with NCBA and Sidian through the `bank_payment_records` view; M-Pesa rows are read-only (no retry). Rejected payments now show under Needs attention with a Rejected label. NCBA completed and failed payments were already recorded and listed.
+- [ ] Bank Payments signed-in admin/vendor acceptance of the M-Pesa rows (blocked: requester's sandbox account has no admin or vendor role and the request named no account to sign in as).
+
 - [x] Public Token Checker: exact-meter public RPC returns three safe credit transactions without login; private table access unchanged, hashed atomic visitor/meter/global limits added. Nine tests pass, signed-out desktop/mobile readback verified with three real transactions, no errors or page overflow.
 
 - [x] Vendor applications: public four-step wizard, private rate-limited intake, administrator tab/details/confirmation, reserved-ID provisioning and atomic vendor profile/role completion, independent email/SMS claims and outcome audits. 56 focused tests passed; real public submission/admin readback, search/filter, rejection confirmation and mobile verified. Temporary application removed without notifications.
