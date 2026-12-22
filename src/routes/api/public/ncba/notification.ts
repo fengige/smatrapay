@@ -5,17 +5,9 @@ export const Route = createFileRoute("/api/public/ncba/notification")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { ack, checkNcbaAuth, ncbaPayload, parseNcbaAmount, processNcbaNotification } = await import(
+        const { ack, matchNcbaAuth, ncbaPayload, parseNcbaAmount, processNcbaNotification, resolveNcbaConfig } = await import(
           "@/lib/ncba.server"
         );
-        const cfg = {
-          username: process.env["NCBA_USERNAME"] ?? "",
-          password: process.env["NCBA_PASSWORD"] ?? "",
-          hash: process.env["NCBA_HASH"] ?? "",
-          shortcode: process.env["NCBA_SHORTCODE"] ?? "",
-        };
-        if (!cfg.username || !cfg.password || !cfg.hash || !cfg.shortcode)
-          return ack("1", "Service not configured", 503);
 
         let body: unknown;
         try {
@@ -26,7 +18,18 @@ export const Route = createFileRoute("/api/public/ncba/notification")({
         const parsed = ncbaPayload.safeParse(body);
         if (!parsed.success) return ack("1", "Invalid request", 400);
 
-        const authError = checkNcbaAuth(parsed.data, cfg);
+        // The meter owner's own NCBA configuration signs the notification; platform settings are the fallback.
+        let resolved;
+        try {
+          resolved = await resolveNcbaConfig(parsed.data.Narrative, parsed.data.BusinessShortCode);
+        } catch {
+          return ack("1", "Temporary error — retry later", 500);
+        }
+        if (resolved.kind === "none") return ack("1", "Service not configured", 503);
+        if (resolved.kind === "disabled") return ack("1", "NCBA Bank payments are disabled for this account", 403);
+
+        const matched = matchNcbaAuth(parsed.data, resolved.configs);
+        const authError = "error" in matched ? matched.error : null;
         if (authError) return ack("1", authError === "TRANS_TYPE_UNSUPPORTED" ? "Unsupported transaction type" : "Unauthorized", authError === "TRANS_TYPE_UNSUPPORTED" ? 400 : 401);
 
         const amount = parseNcbaAmount(parsed.data.TransAmount);

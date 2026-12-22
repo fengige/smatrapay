@@ -55,6 +55,62 @@ export function checkNcbaAuth(p: NcbaPayload, cfg: NcbaAuthConfig): string | nul
   return null;
 }
 
+/** The credential set the notification authenticated with, or why none did. Checks every candidate (no early exit). */
+export function matchNcbaAuth(p: NcbaPayload, configs: NcbaAuthConfig[]): { cfg: NcbaAuthConfig } | { error: string } {
+  let hit: NcbaAuthConfig | null = null;
+  let error = "AUTH_FAILED";
+  for (const c of configs) {
+    const e = checkNcbaAuth(p, c);
+    if (!e && !hit) hit = c;
+    else if (e === "TRANS_TYPE_UNSUPPORTED") error = e;
+  }
+  return hit ? { cfg: hit } : { error };
+}
+
+export type NcbaResolution =
+  | { kind: "candidates"; configs: NcbaAuthConfig[]; source: "owner" | "shortcode" | "global" }
+  | { kind: "disabled" }
+  | { kind: "none" };
+
+/**
+ * Finds which NCBA credentials may sign this notification: the meter owner's
+ * own NCBA Bank configuration (landlord -> agent -> vendor), else accounts using
+ * the notified shortcode, else the platform-wide secrets.
+ */
+export async function resolveNcbaConfig(meterNumber: string, shortcode: string): Promise<NcbaResolution> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const load = async (filter: (q: any) => any) => {
+    const { data, error } = await filter(
+      db.from("payment_account_ncba_settings").select("owner_id, username, password, hash, business_shortcode, payment_method_accounts!inner(is_active, is_default)"),
+    );
+    if (error) throw new Error("NCBA settings unavailable");
+    return (data ?? []) as any[];
+  };
+  const toCfg = (r: any): NcbaAuthConfig => ({ username: r.username, password: r.password, hash: r.hash, shortcode: r.business_shortcode });
+
+  const { data: meter } = await db.from("meters").select("landlord_id, agent_id, vendor_id").eq("meter_number", meterNumber).maybeSingle();
+  const owners = [meter?.landlord_id, meter?.agent_id, meter?.vendor_id].filter(Boolean).map(String);
+  if (owners.length) {
+    const rows = await load((q) => q.in("owner_id", owners));
+    for (const owner of owners) {
+      const mine = rows.filter((r) => r.owner_id === owner);
+      if (!mine.length) continue;
+      const active = mine.filter((r) => r.payment_method_accounts?.is_active);
+      if (!active.length) return { kind: "disabled" };
+      active.sort((a, b) => Number(!!b.payment_method_accounts?.is_default) - Number(!!a.payment_method_accounts?.is_default));
+      return { kind: "candidates", source: "owner", configs: active.map(toCfg) };
+    }
+  }
+
+  const byCode = (await load((q) => q.eq("business_shortcode", shortcode))).filter((r) => r.payment_method_accounts?.is_active);
+  if (byCode.length) return { kind: "candidates", source: "shortcode", configs: byCode.map(toCfg) };
+
+  const g = { username: process.env["NCBA_USERNAME"] ?? "", password: process.env["NCBA_PASSWORD"] ?? "", hash: process.env["NCBA_HASH"] ?? "", shortcode: process.env["NCBA_SHORTCODE"] ?? "" };
+  if (g.username && g.password && g.hash && g.shortcode) return { kind: "candidates", source: "global", configs: [g] };
+  return { kind: "none" };
+}
+
 export const ack = (code: string, desc: string, status = 200) =>
   Response.json({ ResultCode: code, ResultDesc: desc }, { status });
 

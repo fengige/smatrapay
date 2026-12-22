@@ -33,7 +33,31 @@ export type PaymentAccountRow = {
   updated_at: string;
   /** Sidian Bank settings; the password is never returned, only whether it is set. */
   sidian: SidianSummary | null;
+  /** NCBA Bank settings; the password and hash are never returned, only whether they are set. */
+  ncba: NcbaSummary | null;
 };
+
+export type NcbaSummary = {
+  endpoint: string;
+  username: string;
+  business_shortcode: string;
+  password_configured: boolean;
+  hash_configured: boolean;
+};
+
+export function isNcbaMethod(m?: { code?: string | null; name?: string | null } | null) {
+  return /ncba/i.test(`${m?.code ?? ""} ${m?.name ?? ""}`);
+}
+
+export const ncbaInput = z.object({
+  endpoint: z.string().trim().min(1, "End Point is required").max(500).url("Enter a valid URL").regex(/^https?:\/\//i, "Enter a valid URL"),
+  username: z.string().trim().min(1, "Username is required").max(200),
+  /** Blank on edit keeps the stored password. */
+  password: z.string().max(200).optional().nullable(),
+  /** Blank on edit keeps the stored hash. */
+  hash: z.string().max(500).optional().nullable(),
+  business_shortcode: z.string().trim().min(1, "BusinessShortCode is required").max(20).regex(/^\d+$/, "BusinessShortCode must contain digits only"),
+});
 
 export type SidianSummary = {
   endpoint: string;
@@ -80,6 +104,7 @@ const accountInput = z.object({
   is_active: z.boolean().optional().default(true),
   is_default: z.boolean().optional().default(false),
   sidian: sidianInput.optional().nullable(),
+  ncba: ncbaInput.optional().nullable(),
 });
 
 const accountUpdateInput = accountInput.extend({ id: z.string().uuid() });
@@ -111,6 +136,7 @@ function mapAccount(r: any): PaymentAccountRow {
     created_at: r.created_at,
     updated_at: r.updated_at,
     sidian: null,
+    ncba: null,
   };
 }
 
@@ -146,6 +172,50 @@ async function saveSidian(
     if (isNew) await context.supabase.from("payment_method_accounts").delete().eq("id", accountId);
     throw new Error("Could not save the Sidian Bank configuration");
   }
+}
+
+/**
+ * Saves NCBA credentials server-side (service role; table has no client access).
+ * The section is optional: an NCBA account without it keeps using the platform settings.
+ */
+async function saveNcba(
+  context: { supabase: any },
+  accountId: string,
+  ownerId: string,
+  methodId: string,
+  ncba: z.infer<typeof ncbaInput> | null | undefined,
+) {
+  const { data: m } = await context.supabase.from("payment_methods").select("code, name").eq("id", methodId).maybeSingle();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  if (!isNcbaMethod(m)) {
+    // The account moved to another payment method: its NCBA credentials must stop working.
+    await db.from("payment_account_ncba_settings").delete().eq("account_id", accountId);
+    return;
+  }
+  if (!ncba) {
+    // Keep the owner in step so credentials never stay attached to a previous holder.
+    await db.from("payment_account_ncba_settings").update({ owner_id: ownerId }).eq("account_id", accountId);
+    return;
+  }
+  const { data: existing } = await db.from("payment_account_ncba_settings").select("account_id").eq("account_id", accountId).maybeSingle();
+  const password = ncba.password?.trim() ? ncba.password : null;
+  const hash = ncba.hash?.trim() ? ncba.hash.trim() : null;
+  if (!existing && !password) throw new Error("NCBA account saved, but the configuration was not: Password is required");
+  if (!existing && !hash) throw new Error("NCBA account saved, but the configuration was not: Hash is required");
+  const values: Record<string, unknown> = {
+    account_id: accountId,
+    owner_id: ownerId,
+    endpoint: ncba.endpoint,
+    username: ncba.username,
+    business_shortcode: ncba.business_shortcode,
+    ...(password ? { password } : {}),
+    ...(hash ? { hash } : {}),
+  };
+  const { error } = existing
+    ? await db.from("payment_account_ncba_settings").update(values).eq("account_id", accountId)
+    : await db.from("payment_account_ncba_settings").insert(values);
+  if (error) throw new Error("The account was saved, but the NCBA Bank configuration could not be saved");
 }
 
 const SELECT =
@@ -201,6 +271,19 @@ export const listPaymentAccounts = createServerFn({ method: "GET" })
       for (const a of accounts) {
         const c = byId.get(a.id);
         if (c) a.sidian = { endpoint: c.endpoint, username: c.username, business_shortcode: c.business_shortcode, password_configured: !!c.password };
+      }
+    }
+    const ncbaIds = accounts.filter((a) => isNcbaMethod({ code: a.payment_method_code, name: a.payment_method_name })).map((a) => a.id);
+    if (ncbaIds.length) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: cfg } = await (supabaseAdmin as any)
+        .from("payment_account_ncba_settings")
+        .select("account_id, endpoint, username, business_shortcode, password, hash")
+        .in("account_id", ncbaIds);
+      const byId = new Map(((cfg ?? []) as any[]).map((c) => [c.account_id, c]));
+      for (const a of accounts) {
+        const c = byId.get(a.id);
+        if (c) a.ncba = { endpoint: c.endpoint, username: c.username, business_shortcode: c.business_shortcode, password_configured: !!c.password, hash_configured: !!c.hash };
       }
     }
     return { accounts };
@@ -284,6 +367,7 @@ export const addPaymentAccount = createServerFn({ method: "POST" })
       throw new Error(error.message);
     }
     await saveSidian(context as never, inserted.id, data.user_id, data.payment_method_id, data.sidian, true);
+    await saveNcba(context as never, inserted.id, data.user_id, data.payment_method_id, data.ncba);
     return { ok: true, id: inserted?.id as string };
   });
 
@@ -326,6 +410,7 @@ export const updatePaymentAccount = createServerFn({ method: "POST" })
       throw new Error(error.message);
     }
     await saveSidian(context as never, data.id, data.user_id, data.payment_method_id, data.sidian, false);
+    await saveNcba(context as never, data.id, data.user_id, data.payment_method_id, data.ncba);
     return { ok: true };
   });
 

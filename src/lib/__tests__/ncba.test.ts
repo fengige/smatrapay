@@ -34,3 +34,26 @@ describe("NCBA retry queue", () => {
   it("a timeout is never auto-retried", () => expect(nextQueueState("review", 0, now).status).toBe("needs_review"));
   it("after 5 automatic retries it stops and waits for an admin", () => expect(nextQueueState("failed", 5, now).status).toBe("failed"));
 });
+
+import { matchNcbaAuth } from "../ncba.server";
+import { ncbaInput } from "../payment-accounts.functions";
+describe("Per-owner NCBA configuration", () => {
+  const a = { username: "vendorA", password: "pa", hash: "ha", shortcode: "880100" };
+  const b = { username: "vendorB", password: "pb", hash: "hb", shortcode: "880100" };
+  const from = (c: typeof a) => ncbaPayload.parse({ ...base, Username: c.username, Password: c.password, Hash: c.hash });
+  it("Vendor A's credentials match Vendor A's settings", () => expect(matchNcbaAuth(from(a), [a])).toEqual({ cfg: a }));
+  it("Vendor B's credentials are rejected for a Vendor A meter", () => expect(matchNcbaAuth(from(b), [a])).toEqual({ error: "AUTH_FAILED" }));
+  it("Vendor A's username with Vendor B's hash is rejected", () =>
+    expect(matchNcbaAuth(ncbaPayload.parse({ ...base, Username: "vendorA", Password: "pa", Hash: "hb" }), [a, b])).toEqual({ error: "AUTH_FAILED" }));
+  it("a shortcode other than the configured one is rejected", () =>
+    expect(matchNcbaAuth(ncbaPayload.parse({ ...base, Username: "vendorA", Password: "pa", Hash: "ha", BusinessShortCode: "111" }), [a])).toEqual({ error: "AUTH_FAILED" }));
+  it("an unsupported transaction type is reported as such", () =>
+    expect(matchNcbaAuth(ncbaPayload.parse({ ...base, Username: "vendorA", Password: "pa", Hash: "ha", TransType: "Reversal" }), [a])).toEqual({ error: "TRANS_TYPE_UNSUPPORTED" }));
+  it("End Point must be a web address and BusinessShortCode digits only", () => {
+    const ok = { endpoint: "https://example.com/ncba", username: "u", password: "p", hash: "h", business_shortcode: "880100" };
+    expect(ncbaInput.safeParse(ok).success).toBe(true);
+    expect(ncbaInput.safeParse({ ...ok, endpoint: "not a url" }).success).toBe(false);
+    expect(ncbaInput.safeParse({ ...ok, business_shortcode: "88A100" }).success).toBe(false);
+    expect(ncbaInput.safeParse({ ...ok, username: " " }).success).toBe(false);
+  });
+});

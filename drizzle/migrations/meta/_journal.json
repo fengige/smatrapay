@@ -568,6 +568,13 @@
       "when": 1797888368491,
       "tag": "0080_bank_payment_records_with_mpesa",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1797935357731,
+      "tag": "0081_payment_account_ncba_settings",
+      "breakpoints": true
     }
   ]
 }

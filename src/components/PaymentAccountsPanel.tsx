@@ -13,6 +13,7 @@ import {
   setPaymentAccountStatus,
   updatePaymentAccount,
   isSidianMethod,
+  isNcbaMethod,
   type PaymentAccountRow,
   type PaymentUserType,
 } from "@/lib/payment-accounts.functions";
@@ -363,6 +364,14 @@ export function PaymentAccountsPanel({
             ) : (
               <Detail label="Account number" value={viewing.account_number} />
             )}
+            {viewing.ncba && (
+              <>
+                <Detail label="NCBA BusinessShortCode" value={viewing.ncba.business_shortcode} />
+                <Detail label="NCBA End Point" value={viewing.ncba.endpoint} />
+                <Detail label="NCBA Username" value="Configured" />
+                <Detail label="NCBA Password / Hash" value={viewing.ncba.password_configured && viewing.ncba.hash_configured ? "••••••••" : "Not set"} />
+              </>
+            )}
             <Detail label="Bank" value={viewing.bank_name || "—"} />
             <Detail label="Branch" value={viewing.branch || "—"} />
             <Detail label="Paybill / Till" value={viewing.paybill_number || "—"} />
@@ -507,6 +516,15 @@ function AccountDialog({
   const [sdShowPw, setSdShowPw] = useState(false);
   const [sdShortcode, setSdShortcode] = useState(account?.sidian?.business_shortcode ?? "");
   const sdHasPassword = !!account?.sidian?.password_configured;
+  const [ncEndpoint, setNcEndpoint] = useState(account?.ncba?.endpoint ?? "");
+  const [ncUser, setNcUser] = useState(account?.ncba?.username ?? "");
+  const [ncPassword, setNcPassword] = useState("");
+  const [ncShowPw, setNcShowPw] = useState(false);
+  const [ncHash, setNcHash] = useState("");
+  const [ncShowHash, setNcShowHash] = useState(false);
+  const [ncShortcode, setNcShortcode] = useState(account?.ncba?.business_shortcode ?? "");
+  const ncHasPassword = !!account?.ncba?.password_configured;
+  const ncHasHash = !!account?.ncba?.hash_configured;
 
   const activeMethods = useMemo(
     () => methods.filter((m) => m.is_active || m.id === account?.payment_method_id),
@@ -514,6 +532,10 @@ function AccountDialog({
   );
   const method = activeMethods.find((m) => m.id === methodId) ?? null;
   const sidian = isSidianMethod(method);
+  const ncba = !sidian && isNcbaMethod(method);
+  /** The section is optional, but once any of it is filled (or already saved) every setting is needed. */
+  const ncbaUsed =
+    ncba && (!!account?.ncba || [ncEndpoint, ncUser, ncPassword, ncHash, ncShortcode].some((v) => v.trim()));
   const shape = sidian ? { numberLabel: "Account Number", bank: false, branch: false, paybill: false } : fieldsFor(method);
 
   const usersQuery = useQuery({
@@ -539,6 +561,9 @@ function AccountDialog({
         account_number: sidian ? sdShortcode.trim() : accountNumber.trim(),
         sidian: sidian
           ? { endpoint: sdEndpoint.trim(), username: sdUser.trim(), password: sdPassword || null, business_shortcode: sdShortcode.trim() }
+          : null,
+        ncba: ncbaUsed
+          ? { endpoint: ncEndpoint.trim(), username: ncUser.trim(), password: ncPassword || null, hash: ncHash.trim() || null, business_shortcode: ncShortcode.trim() }
           : null,
         bank_name: sidian ? "Sidian Bank" : shape.bank ? bankName.trim() || null : null,
         branch: shape.branch ? branch.trim() || null : null,
@@ -577,6 +602,15 @@ function AccountDialog({
       next["number"] = "Only digits, spaces, + and - are allowed";
     else if (shape.paybill && !/^\+?\d[\d\s-]{6,}$/.test(number))
       next["number"] = "Enter a valid phone number";
+    if (ncbaUsed) {
+      if (!ncEndpoint.trim()) next["ncEndpoint"] = "End Point is required";
+      else if (!/^https?:\/\/\S+$/i.test(ncEndpoint.trim())) next["ncEndpoint"] = "Enter a valid URL starting with https://";
+      if (!ncUser.trim()) next["ncUser"] = "Username is required";
+      if (!ncPassword && !ncHasPassword) next["ncPassword"] = "Password is required";
+      if (!ncHash.trim() && !ncHasHash) next["ncHash"] = "Hash is required";
+      if (!ncShortcode.trim()) next["ncShortcode"] = "BusinessShortCode is required";
+      else if (!/^\d{4,20}$/.test(ncShortcode.trim())) next["ncShortcode"] = "BusinessShortCode must be 4–20 digits";
+    }
     if (shape.bank && !bankName.trim()) next["bank"] = "Bank name is required";
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -726,6 +760,54 @@ function AccountDialog({
                 onChange={(e) => setBranch(e.target.value)}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
               />
+            </Field>
+          </div>
+        )}
+
+        {ncba && (
+          <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">NCBA Bank Configuration</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                NCBA payment notices for this account holder&apos;s meters are accepted only with these details.
+              </p>
+            </div>
+            <Field label="End Point" id="nc-endpoint" error={errors["ncEndpoint"]}>
+              <input id="nc-endpoint" type="url" value={ncEndpoint} onChange={(e) => setNcEndpoint(e.target.value)}
+                placeholder="https://example.com/api/ncba/notification"
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+            </Field>
+            <Field label="Username" id="nc-user" error={errors["ncUser"]}>
+              <input id="nc-user" value={ncUser} autoComplete="off" onChange={(e) => setNcUser(e.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+            </Field>
+            <Field label="Password" id="nc-password" error={errors["ncPassword"]}>
+              <div className="relative">
+                <input id="nc-password" type={ncShowPw ? "text" : "password"} autoComplete="new-password" value={ncPassword}
+                  onChange={(e) => setNcPassword(e.target.value)}
+                  placeholder={ncHasPassword ? "•••••••• (leave blank to keep)" : ""}
+                  className="h-11 w-full rounded-xl border border-border bg-background px-3 pr-11 text-sm" />
+                <button type="button" onClick={() => setNcShowPw((v) => !v)} aria-label={ncShowPw ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/10">
+                  {ncShowPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+            </Field>
+            <Field label="Hash" id="nc-hash" error={errors["ncHash"]}>
+              <div className="relative">
+                <input id="nc-hash" type={ncShowHash ? "text" : "password"} autoComplete="off" value={ncHash}
+                  onChange={(e) => setNcHash(e.target.value)}
+                  placeholder={ncHasHash ? "•••••••• (leave blank to keep)" : ""}
+                  className="h-11 w-full rounded-xl border border-border bg-background px-3 pr-11 text-sm" />
+                <button type="button" onClick={() => setNcShowHash((v) => !v)} aria-label={ncShowHash ? "Hide hash" : "Show hash"}
+                  className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/10">
+                  {ncShowHash ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+            </Field>
+            <Field label="BusinessShortCode" id="nc-shortcode" error={errors["ncShortcode"]}>
+              <input id="nc-shortcode" inputMode="numeric" value={ncShortcode} onChange={(e) => setNcShortcode(e.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
             </Field>
           </div>
         )}
