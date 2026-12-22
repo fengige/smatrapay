@@ -50,16 +50,28 @@ describe("Per-owner NCBA configuration", () => {
   it("an unsupported transaction type is reported as such", () =>
     expect(matchNcbaAuth(ncbaPayload.parse({ ...base, Username: "vendorA", Password: "pa", Hash: "ha", TransType: "Reversal" }), [a])).toEqual({ error: "TRANS_TYPE_UNSUPPORTED" }));
   it("End Point must be a web address and BusinessShortCode digits only", () => {
-    const ok = { endpoint: "https://example.com/ncba", username: "u", password: "p", hash: "h", business_shortcode: "880100" };
+    const ok = { endpoint: "https://example.com/ncba", username: "u", password: "p", hash: "h", business_shortcode: "880100", till_number: "5123456" };
     expect(ncbaInput.safeParse(ok).success).toBe(true);
     expect(ncbaInput.safeParse({ ...ok, endpoint: "not a url" }).success).toBe(false);
     expect(ncbaInput.safeParse({ ...ok, business_shortcode: "88A100" }).success).toBe(false);
     expect(ncbaInput.safeParse({ ...ok, username: " " }).success).toBe(false);
   });
-  it("Till Number is optional and digits only", () => {
+  it("Till Number is mandatory, 4–20 digits", () => {
     const ok = { endpoint: "https://example.com/ncba", username: "u", password: "p", hash: "h", business_shortcode: "880100" };
-    expect(ncbaInput.safeParse(ok).success).toBe(true);
+    expect(ncbaInput.safeParse(ok).success).toBe(false);
+    expect(ncbaInput.safeParse({ ...ok, till_number: " " }).success).toBe(false);
     expect(ncbaInput.parse({ ...ok, till_number: " 5123456 " }).till_number).toBe("5123456");
     expect(ncbaInput.safeParse({ ...ok, till_number: "51A34" }).success).toBe(false);
+  });
+  it("Hash is optional", () => {
+    const noHash = { endpoint: "https://example.com/ncba", username: "u", password: "p", business_shortcode: "880100", till_number: "5123456" };
+    expect(ncbaInput.safeParse(noHash).success).toBe(true);
+    expect(ncbaInput.safeParse({ ...noHash, hash: "" }).success).toBe(true);
+  });
+  it("an account without a saved hash is checked on username, password and shortcode", () => {
+    const open = { ...cfg, hash: "" };
+    expect(checkNcbaAuth(ncbaPayload.parse({ ...base, Hash: undefined }), open)).toBeNull();
+    expect(checkNcbaAuth(ncbaPayload.parse({ ...base, Password: "wrong" }), open)).toBe("AUTH_FAILED");
+    expect(checkNcbaAuth(ncbaPayload.parse({ ...base, Hash: "x" }), cfg)).toBe("HASH_INVALID");
   });
 });

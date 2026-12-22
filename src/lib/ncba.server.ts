@@ -49,7 +49,8 @@ export type NcbaAuthConfig = { username: string; password: string; hash: string;
 export function checkNcbaAuth(p: NcbaPayload, cfg: NcbaAuthConfig): string | null {
   if (!safeEqual(p.Username ?? "", cfg.username) || !safeEqual(p.Password ?? "", cfg.password))
     return "AUTH_FAILED";
-  if (!safeEqual(p.Hash ?? "", cfg.hash)) return "HASH_INVALID";
+  // A hash is optional per account: when none is saved, username, password and shortcode decide.
+  if (cfg.hash && !safeEqual(p.Hash ?? "", cfg.hash)) return "HASH_INVALID";
   if (p.BusinessShortCode !== cfg.shortcode) return "SHORTCODE_INVALID";
   if (!SUPPORTED_TRANS_TYPES.includes(p.TransType)) return "TRANS_TYPE_UNSUPPORTED";
   return null;
@@ -87,7 +88,7 @@ export async function resolveNcbaConfig(meterNumber: string, shortcode: string):
     if (error) throw new Error("NCBA settings unavailable");
     return (data ?? []) as any[];
   };
-  const toCfg = (r: any): NcbaAuthConfig => ({ username: r.username, password: r.password, hash: r.hash, shortcode: r.business_shortcode });
+  const toCfg = (r: any): NcbaAuthConfig => ({ username: r.username, password: r.password, hash: r.hash ?? "", shortcode: r.business_shortcode });
 
   const { data: meter } = await db.from("meters").select("landlord_id, agent_id, vendor_id").eq("meter_number", meterNumber).maybeSingle();
   const owners = [meter?.landlord_id, meter?.agent_id, meter?.vendor_id].filter(Boolean).map(String);

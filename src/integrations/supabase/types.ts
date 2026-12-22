@@ -2274,7 +2274,7 @@ export type Database = {
           business_shortcode: string
           created_at: string
           endpoint: string
-          hash: string
+          hash: string | null
           owner_id: string
           password: string
           till_number: string | null
@@ -2287,7 +2287,7 @@ export type Database = {
           business_shortcode: string
           created_at?: string
           endpoint: string
-          hash: string
+          hash?: string | null
           owner_id: string
           password: string
           till_number?: string | null
@@ -2299,7 +2299,7 @@ export type Database = {
           business_shortcode?: string
           created_at?: string
           endpoint?: string
-          hash?: string
+          hash?: string | null
           owner_id?: string
           password?: string
           till_number?: string | null

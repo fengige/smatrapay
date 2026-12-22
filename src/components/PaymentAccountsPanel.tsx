@@ -370,7 +370,8 @@ export function PaymentAccountsPanel({
                 <Detail label="NCBA Till Number" value={viewing.ncba.till_number || "—"} />
                 <Detail label="NCBA End Point" value={viewing.ncba.endpoint} />
                 <Detail label="NCBA Username" value="Configured" />
-                <Detail label="NCBA Password / Hash" value={viewing.ncba.password_configured && viewing.ncba.hash_configured ? "••••••••" : "Not set"} />
+                <Detail label="NCBA Password" value={viewing.ncba.password_configured ? "••••••••" : "Not set"} />
+                <Detail label="NCBA Hash" value={viewing.ncba.hash_configured ? "••••••••" : "Not set"} />
               </>
             )}
             <Detail label="Bank" value={viewing.bank_name || "—"} />
@@ -565,7 +566,7 @@ function AccountDialog({
           ? { endpoint: sdEndpoint.trim(), username: sdUser.trim(), password: sdPassword || null, business_shortcode: sdShortcode.trim() }
           : null,
         ncba: ncbaUsed
-          ? { endpoint: ncEndpoint.trim(), username: ncUser.trim(), password: ncPassword || null, hash: ncHash.trim() || null, business_shortcode: ncShortcode.trim(), till_number: ncTill.trim() || null }
+          ? { endpoint: ncEndpoint.trim(), username: ncUser.trim(), password: ncPassword || null, hash: ncHash.trim() || null, business_shortcode: ncShortcode.trim(), till_number: ncTill.trim() }
           : null,
         bank_name: sidian ? "Sidian Bank" : shape.bank ? bankName.trim() || null : null,
         branch: shape.branch ? branch.trim() || null : null,
@@ -609,10 +610,10 @@ function AccountDialog({
       else if (!/^https?:\/\/\S+$/i.test(ncEndpoint.trim())) next["ncEndpoint"] = "Enter a valid URL starting with https://";
       if (!ncUser.trim()) next["ncUser"] = "Username is required";
       if (!ncPassword && !ncHasPassword) next["ncPassword"] = "Password is required";
-      if (!ncHash.trim() && !ncHasHash) next["ncHash"] = "Hash is required";
       if (!ncShortcode.trim()) next["ncShortcode"] = "BusinessShortCode is required";
       else if (!/^\d{4,20}$/.test(ncShortcode.trim())) next["ncShortcode"] = "BusinessShortCode must be 4–20 digits";
-      if (ncTill.trim() && !/^\d{4,20}$/.test(ncTill.trim())) next["ncTill"] = "Till Number must be 4–20 digits";
+      if (!ncTill.trim()) next["ncTill"] = "Till Number is required";
+      else if (!/^\d{4,20}$/.test(ncTill.trim())) next["ncTill"] = "Till Number must be 4–20 digits";
     }
     if (shape.bank && !bankName.trim()) next["bank"] = "Bank name is required";
     setErrors(next);
@@ -796,7 +797,7 @@ function AccountDialog({
                 </button>
               </div>
             </Field>
-            <Field label="Hash" id="nc-hash" error={errors["ncHash"]}>
+            <Field label="Hash (optional)" id="nc-hash" error={errors["ncHash"]}>
               <div className="relative">
                 <input id="nc-hash" type={ncShowHash ? "text" : "password"} autoComplete="off" value={ncHash}
                   onChange={(e) => setNcHash(e.target.value)}
@@ -812,7 +813,7 @@ function AccountDialog({
               <input id="nc-shortcode" inputMode="numeric" value={ncShortcode} onChange={(e) => setNcShortcode(e.target.value)}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
             </Field>
-            <Field label="Till Number (optional)" id="nc-till" error={errors["ncTill"]}>
+            <Field label="Till Number" id="nc-till" error={errors["ncTill"]}>
               <input id="nc-till" inputMode="numeric" value={ncTill} onChange={(e) => setNcTill(e.target.value)}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
             </Field>

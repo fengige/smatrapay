@@ -55,11 +55,10 @@ export const ncbaInput = z.object({
   username: z.string().trim().min(1, "Username is required").max(200),
   /** Blank on edit keeps the stored password. */
   password: z.string().max(200).optional().nullable(),
-  /** Blank on edit keeps the stored hash. */
+  /** Optional; blank on edit keeps the stored hash. */
   hash: z.string().max(500).optional().nullable(),
   business_shortcode: z.string().trim().min(1, "BusinessShortCode is required").max(20).regex(/^\d+$/, "BusinessShortCode must contain digits only"),
-  /** Optional; blank clears it. */
-  till_number: z.string().trim().max(20).regex(/^\d*$/, "Till Number must contain digits only").optional().nullable(),
+  till_number: z.string().trim().min(1, "Till Number is required").regex(/^\d{4,20}$/, "Till Number must be 4–20 digits"),
 });
 
 export type SidianSummary = {
@@ -205,14 +204,13 @@ async function saveNcba(
   const password = ncba.password?.trim() ? ncba.password : null;
   const hash = ncba.hash?.trim() ? ncba.hash.trim() : null;
   if (!existing && !password) throw new Error("NCBA account saved, but the configuration was not: Password is required");
-  if (!existing && !hash) throw new Error("NCBA account saved, but the configuration was not: Hash is required");
   const values: Record<string, unknown> = {
     account_id: accountId,
     owner_id: ownerId,
     endpoint: ncba.endpoint,
     username: ncba.username,
     business_shortcode: ncba.business_shortcode,
-    till_number: ncba.till_number?.trim() || null,
+    till_number: ncba.till_number,
     ...(password ? { password } : {}),
     ...(hash ? { hash } : {}),
   };
