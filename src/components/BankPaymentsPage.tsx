@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, Download, Loader2, Pencil, RefreshCw, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Download, Loader2, Pencil, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import { PortalLayout } from "@/components/PortalLayout";
@@ -12,6 +12,7 @@ import {
 import { EXPORT_COLUMNS, exportFilename, toCsv } from "@/lib/bank-payments-export";
 import { canCorrectBankPayment, meterCorrectionSchema } from "@/lib/bank-payment-retry";
 import { Button } from "@/components/ui/button";
+import { StatementCheckDialog } from "@/components/StatementCheckDialog";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { getLandlordProperties } from "@/lib/landlord-reporting.functions";
 import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
@@ -60,6 +61,7 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
   const retry = useServerFn(retryNcbaPayment);
   const runDue = useServerFn(runDueNcbaRetries);
   const [confirm, setConfirm] = useState<BankPaymentExportRow | null>(null);
+  const [checking, setChecking] = useState<BankPaymentExportRow | null>(null);
   const [editMeter, setEditMeter] = useState(false);
   const [correctedMeter, setCorrectedMeter] = useState("");
   const [correctionReason, setCorrectionReason] = useState("");
@@ -343,9 +345,22 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
                     <td className="px-4 py-3 text-xs text-muted-foreground">{r.source === "mpesa" ? "—" : `${r.attempts} total · ${r.auto_retry_count} automatic`}</td>
                     <td className="px-4 py-3 text-right">
                       {r.source !== "mpesa" && r.status !== "completed" && r.status !== "processing" && (
-                        <div className="flex justify-end gap-2">
-                          {canCorrectBankPayment(r) && <Button type="button" variant="outline" size="sm" onClick={() => openRetry(r, true)}><Pencil /> Edit meter</Button>}
-                          <Button type="button" size="sm" onClick={() => openRetry(r, false)}><RotateCcw /> Retry</Button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {r.statement_check === "verified" && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+                              <ShieldCheck className="size-3.5" /> Statement verified
+                            </span>
+                          )}
+                          {portal === "admin" && r.statement_check && (
+                            <Button type="button" variant="outline" size="sm" onClick={() => setChecking(r)}>
+                              <ShieldCheck /> {r.statement_check === "verified" ? "Checks" : "Verify statement"}
+                            </Button>
+                          )}
+                          {r.statement_check === "required" && portal !== "admin" && (
+                            <span className="text-xs text-muted-foreground">Awaiting administrator statement check</span>
+                          )}
+                          {r.statement_check !== "required" && canCorrectBankPayment(r) && <Button type="button" variant="outline" size="sm" onClick={() => openRetry(r, true)}><Pencil /> Edit meter</Button>}
+                          {r.statement_check !== "required" && <Button type="button" size="sm" onClick={() => openRetry(r, false)}><RotateCcw /> Retry</Button>}
                         </div>
                       )}
                     </td>
@@ -369,6 +384,7 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
             <DialogTitle>{editMeter ? "Edit meter and retry?" : "Retry token generation?"}</DialogTitle>
             <DialogDescription>
               {kes(confirm.trans_amount)} · {confirm.bank ?? "NCBA"} {confirm.trans_id} · Current meter: {confirm.meter_number || "—"}. Retrying sends a real token request.
+              {confirm.statement_check === "verified" && " This uses up the statement check; another retry needs a new one."}
             </DialogDescription>
             {editMeter && <div className="space-y-3">
               <label className="block text-sm font-medium">Meter number<input autoFocus className={`${input} mt-1`} value={correctedMeter} maxLength={64} disabled={retryMutation.isPending} onChange={(e) => setCorrectedMeter(e.target.value)} /></label>
@@ -387,6 +403,7 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
             </DialogFooter>
         </DialogContent>}
       </Dialog>
+      {checking && <StatementCheckDialog payment={checking} onClose={() => setChecking(null)} />}
     </PortalLayout>
   );
 }

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { meterCorrectionSchema } from "@/lib/bank-payment-retry";
+import { meterCorrectionSchema, requiresStatementCheck, statementCheckCovers, statementCheckSchema } from "@/lib/bank-payment-retry";
 import { landlordScope } from "@/lib/landlord-scope.server";
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
@@ -204,6 +204,9 @@ export type BankPaymentExportRow = NcbaPaymentRow & {
   net_amount: number | null;
   owner_name: string | null;
   owner_type: "Vendor" | "Landlord" | "Agent" | null;
+  /** NCBA payments that are not completed: whether a statement check currently allows one retry. */
+  statement_check?: "required" | "verified";
+  statement_check_expires_at?: string;
 };
 
 async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow[]> {
@@ -228,6 +231,17 @@ async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow
     const { data: us } = await supabase.from("users").select("id, name").in("id", uids.slice(i, i + 200));
     for (const u of us ?? []) nameById.set(u.id, u.name);
   }
+  // Statement checks still usable for a retry (read with the caller's own access).
+  const checkIds = rows.filter((r) => r.source !== "mpesa" && r.status !== "completed" && requiresStatementCheck(r)).map((r) => r.id as string);
+  const statusById = new Map<string, string>(rows.map((r) => [r.id, r.status]));
+  const verifiedUntil = new Map<string, string>();
+  for (let i = 0; i < checkIds.length; i += 200) {
+    const { data: cs } = await supabase.from("bank_payment_verifications")
+      .select("notification_id, outcome, consumed_at, expires_at, no_token_confirmed, existing_token")
+      .in("notification_id", checkIds.slice(i, i + 200)).eq("outcome", "matched").is("consumed_at", null);
+    for (const c of cs ?? []) if (statementCheckCovers(c, statusById.get(c.notification_id) ?? "")) verifiedUntil.set(c.notification_id, c.expires_at);
+  }
+  const needsCheck = new Set(checkIds);
   const typeLabel = { vendor: "Vendor", landlord: "Landlord", agent: "Agent" } as const;
   const n = (v: any) => (v == null ? null : Number(v));
   return rows.map((r) => {
@@ -248,6 +262,9 @@ async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow
       net_amount: n(t?.net_amount),
       commission_payer: t?.commission_payer ?? null,
       owner_name: t?.commission_owner_name ?? (() => { const o = r.meter_number ? ownerByNum.get(r.meter_number) : null; return o ? (nameById.get(o.id) ?? null) : null; })(),
+      ...(needsCheck.has(r.id) ? (verifiedUntil.has(r.id)
+        ? { statement_check: "verified" as const, statement_check_expires_at: verifiedUntil.get(r.id)! }
+        : { statement_check: "required" as const }) : {}),
       owner_type: t?.commission_owner_type ? typeLabel[t.commission_owner_type as OwnerType] : (() => { const o = r.meter_number ? ownerByNum.get(r.meter_number) : null; return o ? typeLabel[o.type] : null; })(),
     };
   });
@@ -300,21 +317,83 @@ export const retryNcbaPayment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Vendors only see (via RLS) and can retry payments for their own meters.
     await resolveScope(context as never);
-    const { data: row } = await (context.supabase as any).from("bank_notifications").select("status").eq("id", data.id).maybeSingle();
+    const { data: row } = await (context.supabase as any).from("bank_notifications").select("status, bank").eq("id", data.id).maybeSingle();
     if (!row) throw new Error("Payment not found");
     if (row.status === "completed") return { status: "completed", message: "Already completed — no new token generated." };
     if (row.status === "processing") throw new Error("This payment is being processed right now. Try again in a minute.");
     const { vendNcbaNotification } = await import("@/lib/ncba.server");
+    // NCBA payments need an administrator's matched statement check; each check allows exactly one retry.
+    let checkId: string | null = null;
+    if (requiresStatementCheck(row)) {
+      const { claimStatementCheck } = await import("@/lib/bank-payment-verification.server");
+      checkId = await claimStatementCheck(data.id, row.status, context.userId);
+      if (!checkId) throw new Error("An administrator must verify this payment against the NCBA statement before it can be retried.");
+    }
+    const release = async () => {
+      if (!checkId) return;
+      const { releaseStatementCheck } = await import("@/lib/bank-payment-verification.server");
+      await releaseStatementCheck(checkId);
+    };
     if (data.correction) {
       const { data: claimed, error } = await (context.supabase as any).rpc("correct_bank_payment_meter_for_retry", {
         p_id: data.id, p_meter: data.correction.meter_number,
         p_updated_at: data.correction.expected_updated_at, p_reason: data.correction.correction_reason,
       });
-      if (error) throw new Error(error.message);
-      if (!claimed) throw new Error("Payment changed. Refresh and try again.");
+      // Nothing was sent to the meter supplier, so the check stays usable.
+      if (error || !claimed) { await release(); throw new Error(error?.message ?? "Payment changed. Refresh and try again."); }
       return vendNcbaNotification(data.id, { manual: true, actorId: context.userId, claimedNotification: claimed });
     }
-    return vendNcbaNotification(data.id, { manual: true, actorId: context.userId });
+    const result = await vendNcbaNotification(data.id, { manual: true, actorId: context.userId });
+    if (result.status === "processing" || result.status === "missing") await release();
+    return result;
+  });
+
+/** Administrator records what the bank statement shows for a payment; a match allows one retry. */
+export const verifyBankPaymentStatement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => statementCheckSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as never);
+    const { data: payment } = await (context.supabase as any).from("bank_notifications")
+      .select("id, bank, trans_id, ft_ref, trans_amount, status, meter_number, token_id").eq("id", data.id).maybeSingle();
+    if (!payment) throw new Error("Payment not found");
+    if (!requiresStatementCheck(payment)) throw new Error("Statement checks apply to NCBA payments only.");
+    if (payment.status === "completed") throw new Error("This payment is already completed.");
+    if (payment.status === "processing") throw new Error("This payment is being processed right now. Try again in a minute.");
+    if (data.statement_date > new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)) throw new Error("The statement date cannot be in the future.");
+    const { recordStatementCheck } = await import("@/lib/bank-payment-verification.server");
+    return recordStatementCheck(payment, data, context.userId);
+  });
+
+export type StatementCheckRecord = {
+  id: string; created_at: string; outcome: string; statement_reference: string; statement_amount: number;
+  statement_date: string; no_token_confirmed: boolean; existing_token: boolean; notes: string | null;
+  verified_by_name: string | null; expires_at: string | null; consumed_at: string | null; consumed_by_name: string | null;
+};
+
+/** Statement-check history for one payment, newest first (administrators only). */
+export const listBankPaymentVerifications = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<StatementCheckRecord[]> => {
+    await assertAdmin(context as never);
+    const { data: rows, error } = await (context.supabase as any).from("bank_payment_verifications")
+      .select("id, created_at, outcome, statement_reference, statement_amount, statement_date, no_token_confirmed, existing_token, notes, verified_by, expires_at, consumed_at, consumed_by")
+      .eq("notification_id", data.id).order("created_at", { ascending: false }).order("id").limit(50);
+    if (error) throw new Error("Could not load the statement checks.");
+    const ids = [...new Set((rows ?? []).flatMap((r: any) => [r.verified_by, r.consumed_by]).filter(Boolean))] as string[];
+    const names = new Map<string, string>();
+    if (ids.length) {
+      const { data: us } = await (context.supabase as any).from("users").select("id, name, email").in("id", ids);
+      for (const u of us ?? []) names.set(u.id, u.name ?? u.email);
+    }
+    return (rows ?? []).map((r: any) => ({
+      id: r.id, created_at: r.created_at, outcome: r.outcome, statement_reference: r.statement_reference,
+      statement_amount: Number(r.statement_amount), statement_date: r.statement_date,
+      no_token_confirmed: r.no_token_confirmed, existing_token: r.existing_token, notes: r.notes,
+      verified_by_name: names.get(r.verified_by) ?? null, expires_at: r.expires_at, consumed_at: r.consumed_at,
+      consumed_by_name: r.consumed_by ? (names.get(r.consumed_by) ?? null) : null,
+    }));
   });
 
 /** Run queued automatic retries that are due now. */

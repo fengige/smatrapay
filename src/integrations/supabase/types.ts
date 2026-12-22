@@ -221,6 +221,81 @@ export type Database = {
           },
         ]
       }
+      bank_payment_verifications: {
+        Row: {
+          bank: string
+          consumed_at: string | null
+          consumed_by: string | null
+          created_at: string
+          existing_token: boolean
+          expires_at: string | null
+          id: string
+          no_token_confirmed: boolean
+          notes: string | null
+          notification_id: string
+          outcome: string
+          payment_amount: number
+          payment_meter_number: string | null
+          payment_status: string
+          statement_amount: number
+          statement_date: string
+          statement_reference: string
+          trans_id: string
+          verified_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank: string
+          consumed_at?: string | null
+          consumed_by?: string | null
+          created_at?: string
+          existing_token?: boolean
+          expires_at?: string | null
+          id?: string
+          no_token_confirmed?: boolean
+          notes?: string | null
+          notification_id: string
+          outcome: string
+          payment_amount: number
+          payment_meter_number?: string | null
+          payment_status: string
+          statement_amount: number
+          statement_date: string
+          statement_reference: string
+          trans_id: string
+          verified_by: string
+        }
+        Update: {
+          bank?: string
+          consumed_at?: string | null
+          consumed_by?: string | null
+          created_at?: string
+          existing_token?: boolean
+          expires_at?: string | null
+          id?: string
+          no_token_confirmed?: boolean
+          notes?: string | null
+          notification_id?: string
+          outcome?: string
+          payment_amount?: number
+          payment_meter_number?: string | null
+          payment_status?: string
+          statement_amount?: number
+          statement_date?: string
+          statement_reference?: string
+          trans_id?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_payment_verifications_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "bank_notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_audit_logs: {
         Row: {
           action: string

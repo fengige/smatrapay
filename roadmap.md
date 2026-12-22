@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] NCBA statement check before retry: administrator records statement reference/amount/date (and supplier confirmation after an unanswered attempt); only a match allows one retry within 24 hours; history kept per payment. 18 focused tests passed.
+- [ ] Signed-in statement check → retry acceptance (blocked: no NCBA payment currently needs attention and the sandbox account has no administrator role).
+
 - [x] Bank Payments (admin + vendor): M-Pesa payment requests and Pay Bill confirmations listed with NCBA and Sidian through the `bank_payment_records` view; M-Pesa rows are read-only (no retry). Rejected payments now show under Needs attention with a Rejected label. NCBA completed and failed payments were already recorded and listed.
 - [ ] Bank Payments signed-in admin/vendor acceptance of the M-Pesa rows (blocked: requester's sandbox account has no admin or vendor role and the request named no account to sign in as).
 

@@ -589,6 +589,13 @@
       "when": 1797937042732,
       "tag": "0083_ncba_settings_hash_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797970415926,
+      "tag": "0084_bank_payment_verifications",
+      "breakpoints": true
     }
   ]
 }
