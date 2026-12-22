@@ -115,6 +115,53 @@ export async function resolveNcbaConfig(meterNumber: string, shortcode: string):
 export const ack = (code: string, desc: string, status = 200) =>
   Response.json({ ResultCode: code, ResultDesc: desc }, { status });
 
+/** A "processing" payment untouched for this long was interrupted, not in progress. */
+export const STALE_PROCESSING_MS = 10 * 60_000;
+export function isStaleProcessing(updatedAt: string | null | undefined, now = Date.now()) {
+  const at = updatedAt ? Date.parse(updatedAt) : NaN;
+  return Number.isFinite(at) && now - at > STALE_PROCESSING_MS;
+}
+
+/**
+ * The whole NCBA callback: payload -> credentials -> amount -> record and vend.
+ * Replies only with ResultCode/ResultDesc; credentials and internals never leave.
+ */
+export async function handleNcbaNotification(request: Request): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return ack("1", "Invalid JSON", 400);
+  }
+  const parsed = ncbaPayload.safeParse(body);
+  if (!parsed.success) return ack("1", "Invalid request", 400);
+
+  // The meter owner's own NCBA configuration signs the notification; platform settings are the fallback.
+  let resolved: NcbaResolution;
+  try {
+    resolved = await resolveNcbaConfig(parsed.data.Narrative, parsed.data.BusinessShortCode);
+  } catch {
+    return ack("1", "Temporary error — retry later", 500);
+  }
+  if (resolved.kind === "none") return ack("1", "Service not configured", 503);
+  if (resolved.kind === "disabled") return ack("1", "NCBA Bank payments are disabled for this account", 403);
+
+  const matched = matchNcbaAuth(parsed.data, resolved.configs);
+  if ("error" in matched) {
+    const unsupported = matched.error === "TRANS_TYPE_UNSUPPORTED";
+    return ack("1", unsupported ? "Unsupported transaction type" : "Unauthorized", unsupported ? 400 : 401);
+  }
+
+  const amount = parseNcbaAmount(parsed.data.TransAmount);
+  if (amount === null) return ack("1", "Invalid amount", 400);
+
+  try {
+    return await processNcbaNotification(parsed.data, amount);
+  } catch {
+    return ack("1", "Temporary error — retry later", 500);
+  }
+}
+
 export async function processNcbaNotification(p: NcbaPayload, amount: number) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
@@ -122,14 +169,20 @@ export async function processNcbaNotification(p: NcbaPayload, amount: number) {
   // 1. Idempotency on TransID (unique column).
   const { data: existing } = await db.from("bank_notifications").select("*").eq("bank", "NCBA").eq("trans_id", p.TransID).maybeSingle();
   if (existing?.status === "completed") return ack("0", "Duplicate notification — already processed");
-  if (existing?.status === "processing")
-    return ack("1", "Notification is being processed — retry later", 409);
+  if (existing?.status === "processing") {
+    // A run that died mid-way would otherwise block this payment for good. The vend's own
+    // one-time key (bank:TransID) still decides, so resuming can never issue a second token.
+    if (!isStaleProcessing(existing.updated_at)) return ack("1", "Notification is being processed — retry later", 409);
+    await vendNcbaNotification(existing.id, { initial: true });
+    return ack("0", "Payment already recorded");
+  }
   if (existing) {
     await vendNcbaNotification(existing.id);
     return ack("0", "Payment already recorded");
   }
 
   const record = {
+    bank: "NCBA",
     trans_id: p.TransID,
     trans_type: p.TransType,
     ft_ref: p.FTRef || null,
@@ -142,21 +195,14 @@ export async function processNcbaNotification(p: NcbaPayload, amount: number) {
     payer_name: p.name?.trim() || null,
     meter_number: p.Narrative,
     status: "processing",
-    attempts: (existing?.attempts ?? 0) + 1,
-    error_code: null,
-    error_message: null,
+    attempts: 1,
   };
-  const saved = existing
-    ? await db.from("bank_notifications").update(record).eq("id", existing.id).select("id").single()
-    : await db.from("bank_notifications").insert(record).select("id").single();
+  const saved = await db.from("bank_notifications").insert(record).select("id").single();
   if (saved.error) {
     if (/duplicate|unique/i.test(saved.error.message)) return ack("1", "Notification is being processed — retry later", 409);
     return ack("1", "Could not record the notification — retry later", 500);
   }
   const rowId = saved.data.id as string;
-  const fail = async (code: string, message: string, extra: Record<string, unknown> = {}) => {
-    await db.from("bank_notifications").update({ status: "failed", error_code: code, error_message: message, ...extra }).eq("id", rowId);
-  };
 
   const result = await vendNcbaNotification(rowId, { initial: true });
   // Drain a few due queue items on each notification (bounded, no extra traffic needed).
