@@ -21,7 +21,7 @@ describe("bank meter correction", () => {
     }
   });
 });
-import { decideStatementCheck, requiresStatementCheck, statementCheckCovers, statementCheckSchema } from "../bank-payment-retry";
+import { decideStatementCheck, requiresStatementCheck, retryNeedsStatementCheck, statementCheckCovers, statementCheckSchema } from "../bank-payment-retry";
 
 describe("NCBA statement check before retry", () => {
   const payment = { status: "failed", trans_id: "TX123", ft_ref: "FT900", trans_amount: "500.00" };
@@ -32,6 +32,13 @@ describe("NCBA statement check before retry", () => {
     expect(requiresStatementCheck({ bank: null })).toBe(true);
     expect(requiresStatementCheck({ bank: "SIDIAN" })).toBe(false);
     expect(requiresStatementCheck({ bank: "M-PESA" })).toBe(false);
+  });
+  it("gates administrators only: vendors and landlords retry NCBA payments freely", () => {
+    expect(retryNeedsStatementCheck({ bank: "NCBA" }, true)).toBe(true);
+    expect(retryNeedsStatementCheck({ bank: null }, true)).toBe(true);
+    expect(retryNeedsStatementCheck({ bank: "NCBA" }, false)).toBe(false);
+    expect(retryNeedsStatementCheck({ bank: null }, false)).toBe(false);
+    expect(retryNeedsStatementCheck({ bank: "SIDIAN" }, true)).toBe(false);
   });
   it("matches on the transaction ID or FT reference with the exact amount", () => {
     expect(decideStatementCheck(payment, entry, false)).toBe("matched");

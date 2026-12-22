@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { meterCorrectionSchema, requiresStatementCheck, statementCheckCovers, statementCheckSchema } from "@/lib/bank-payment-retry";
+import { meterCorrectionSchema, requiresStatementCheck, retryNeedsStatementCheck, statementCheckCovers, statementCheckSchema } from "@/lib/bank-payment-retry";
 import { landlordScope } from "@/lib/landlord-scope.server";
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
@@ -209,7 +209,7 @@ export type BankPaymentExportRow = NcbaPaymentRow & {
   statement_check_expires_at?: string;
 };
 
-async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow[]> {
+async function mapRows(supabase: any, rows: any[], isAdmin: boolean): Promise<BankPaymentExportRow[]> {
   const tokenIds = rows.map((r) => r.token_id).filter(Boolean);
   const tokens = new Map<string, any>();
   for (let i = 0; i < tokenIds.length; i += 200) {
@@ -231,8 +231,8 @@ async function mapRows(supabase: any, rows: any[]): Promise<BankPaymentExportRow
     const { data: us } = await supabase.from("users").select("id, name").in("id", uids.slice(i, i + 200));
     for (const u of us ?? []) nameById.set(u.id, u.name);
   }
-  // Statement checks still usable for a retry (read with the caller's own access).
-  const checkIds = rows.filter((r) => r.source !== "mpesa" && r.status !== "completed" && requiresStatementCheck(r)).map((r) => r.id as string);
+  // Statement checks still usable for a retry; they gate administrators only.
+  const checkIds = rows.filter((r) => r.source !== "mpesa" && r.status !== "completed" && retryNeedsStatementCheck(r, isAdmin)).map((r) => r.id as string);
   const statusById = new Map<string, string>(rows.map((r) => [r.id, r.status]));
   const verifiedUntil = new Map<string, string>();
   for (let i = 0; i < checkIds.length; i += 200) {
@@ -287,7 +287,7 @@ export const searchBankPayments = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const banks = column === "landlord_id" ? [{ bank: "NCBA" }, { bank: "SIDIAN" }] : [{ bank: "M-PESA" }, { bank: "NCBA" }, { bank: "SIDIAN" }];
     const bankOptions = [...new Set<string>((banks ?? []).map((b: any) => b.bank).filter(Boolean))].sort();
-    return { rows: await mapRows(supabase, rows ?? []), total: count ?? 0, bankOptions };
+    return { rows: await mapRows(supabase, rows ?? [], vendorId === null), total: count ?? 0, bankOptions };
   });
 
 /** Every row matching the filters (paged through in the database) for export. Admin only. */
@@ -306,7 +306,7 @@ export const exportBankPayments = createServerFn({ method: "POST" })
       all.push(...(rows ?? []));
       if (!rows || rows.length < 1000) break;
     }
-    return mapRows(supabase, all);
+    return mapRows(supabase, all, vendorId === null);
   });
 
 
@@ -316,18 +316,18 @@ export const retryNcbaPayment = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), correction: meterCorrectionSchema.optional() }).parse(d))
   .handler(async ({ data, context }) => {
     // Vendors only see (via RLS) and can retry payments for their own meters.
-    await resolveScope(context as never);
+    const scope = await resolveScope(context as never);
     const { data: row } = await (context.supabase as any).from("bank_notifications").select("status, bank").eq("id", data.id).maybeSingle();
     if (!row) throw new Error("Payment not found");
     if (row.status === "completed") return { status: "completed", message: "Already completed — no new token generated." };
     if (row.status === "processing") throw new Error("This payment is being processed right now. Try again in a minute.");
     const { vendNcbaNotification } = await import("@/lib/ncba.server");
-    // NCBA payments need an administrator's matched statement check; each check allows exactly one retry.
+    // An administrator's NCBA retry needs a matched statement check, used once. Vendors and landlords retry freely.
     let checkId: string | null = null;
-    if (requiresStatementCheck(row)) {
+    if (retryNeedsStatementCheck(row, scope.vendorId === null)) {
       const { claimStatementCheck } = await import("@/lib/bank-payment-verification.server");
       checkId = await claimStatementCheck(data.id, row.status, context.userId);
-      if (!checkId) throw new Error("An administrator must verify this payment against the NCBA statement before it can be retried.");
+      if (!checkId) throw new Error("Verify this payment against the NCBA statement before retrying it.");
     }
     const release = async () => {
       if (!checkId) return;

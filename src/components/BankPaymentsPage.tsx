@@ -356,9 +356,6 @@ export function BankPaymentsPage({ portal = "admin" }: { portal?: "admin" | "ven
                               <ShieldCheck /> {r.statement_check === "verified" ? "Checks" : "Verify statement"}
                             </Button>
                           )}
-                          {r.statement_check === "required" && portal !== "admin" && (
-                            <span className="text-xs text-muted-foreground">Awaiting administrator statement check</span>
-                          )}
                           {r.statement_check !== "required" && canCorrectBankPayment(r) && <Button type="button" variant="outline" size="sm" onClick={() => openRetry(r, true)}><Pencil /> Edit meter</Button>}
                           {r.statement_check !== "required" && <Button type="button" size="sm" onClick={() => openRetry(r, false)}><RotateCcw /> Retry</Button>}
                         </div>

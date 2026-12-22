@@ -16,9 +16,14 @@ export function canCorrectBankPayment(row: { status: string; bank: string | null
 /** How long a matched statement check allows one retry. */
 export const STATEMENT_CHECK_VALID_HOURS = 24;
 
-/** NCBA payments (the default bank) must be checked against the statement before a manual retry. */
+/** NCBA payments (the default bank) are the ones a statement check applies to. */
 export function requiresStatementCheck(row: { bank: string | null }) {
   return (row.bank ?? "NCBA").trim().toUpperCase() === "NCBA";
+}
+
+/** The statement check gates administrators only; vendors and landlords retry their own payments freely. */
+export function retryNeedsStatementCheck(row: { bank: string | null }, isAdmin: boolean) {
+  return isAdmin && requiresStatementCheck(row);
 }
 
 export const statementCheckSchema = z.object({
