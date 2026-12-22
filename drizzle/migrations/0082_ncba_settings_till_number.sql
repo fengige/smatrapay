@@ -1,0 +1,1 @@
+ALTER TABLE public.payment_account_ncba_settings ADD COLUMN till_number text;

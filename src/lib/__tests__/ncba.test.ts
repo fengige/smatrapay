@@ -56,4 +56,10 @@ describe("Per-owner NCBA configuration", () => {
     expect(ncbaInput.safeParse({ ...ok, business_shortcode: "88A100" }).success).toBe(false);
     expect(ncbaInput.safeParse({ ...ok, username: " " }).success).toBe(false);
   });
+  it("Till Number is optional and digits only", () => {
+    const ok = { endpoint: "https://example.com/ncba", username: "u", password: "p", hash: "h", business_shortcode: "880100" };
+    expect(ncbaInput.safeParse(ok).success).toBe(true);
+    expect(ncbaInput.parse({ ...ok, till_number: " 5123456 " }).till_number).toBe("5123456");
+    expect(ncbaInput.safeParse({ ...ok, till_number: "51A34" }).success).toBe(false);
+  });
 });

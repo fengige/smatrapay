@@ -41,6 +41,7 @@ export type NcbaSummary = {
   endpoint: string;
   username: string;
   business_shortcode: string;
+  till_number: string | null;
   password_configured: boolean;
   hash_configured: boolean;
 };
@@ -57,6 +58,8 @@ export const ncbaInput = z.object({
   /** Blank on edit keeps the stored hash. */
   hash: z.string().max(500).optional().nullable(),
   business_shortcode: z.string().trim().min(1, "BusinessShortCode is required").max(20).regex(/^\d+$/, "BusinessShortCode must contain digits only"),
+  /** Optional; blank clears it. */
+  till_number: z.string().trim().max(20).regex(/^\d*$/, "Till Number must contain digits only").optional().nullable(),
 });
 
 export type SidianSummary = {
@@ -209,6 +212,7 @@ async function saveNcba(
     endpoint: ncba.endpoint,
     username: ncba.username,
     business_shortcode: ncba.business_shortcode,
+    till_number: ncba.till_number?.trim() || null,
     ...(password ? { password } : {}),
     ...(hash ? { hash } : {}),
   };
@@ -278,12 +282,12 @@ export const listPaymentAccounts = createServerFn({ method: "GET" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: cfg } = await (supabaseAdmin as any)
         .from("payment_account_ncba_settings")
-        .select("account_id, endpoint, username, business_shortcode, password, hash")
+        .select("account_id, endpoint, username, business_shortcode, till_number, password, hash")
         .in("account_id", ncbaIds);
       const byId = new Map(((cfg ?? []) as any[]).map((c) => [c.account_id, c]));
       for (const a of accounts) {
         const c = byId.get(a.id);
-        if (c) a.ncba = { endpoint: c.endpoint, username: c.username, business_shortcode: c.business_shortcode, password_configured: !!c.password, hash_configured: !!c.hash };
+        if (c) a.ncba = { endpoint: c.endpoint, username: c.username, business_shortcode: c.business_shortcode, till_number: c.till_number ?? null, password_configured: !!c.password, hash_configured: !!c.hash };
       }
     }
     return { accounts };

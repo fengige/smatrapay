@@ -2277,6 +2277,7 @@ export type Database = {
           hash: string
           owner_id: string
           password: string
+          till_number: string | null
           updated_at: string
           username: string
         }
@@ -2289,6 +2290,7 @@ export type Database = {
           hash: string
           owner_id: string
           password: string
+          till_number?: string | null
           updated_at?: string
           username: string
         }
@@ -2300,6 +2302,7 @@ export type Database = {
           hash?: string
           owner_id?: string
           password?: string
+          till_number?: string | null
           updated_at?: string
           username?: string
         }

@@ -367,6 +367,7 @@ export function PaymentAccountsPanel({
             {viewing.ncba && (
               <>
                 <Detail label="NCBA BusinessShortCode" value={viewing.ncba.business_shortcode} />
+                <Detail label="NCBA Till Number" value={viewing.ncba.till_number || "—"} />
                 <Detail label="NCBA End Point" value={viewing.ncba.endpoint} />
                 <Detail label="NCBA Username" value="Configured" />
                 <Detail label="NCBA Password / Hash" value={viewing.ncba.password_configured && viewing.ncba.hash_configured ? "••••••••" : "Not set"} />
@@ -523,6 +524,7 @@ function AccountDialog({
   const [ncHash, setNcHash] = useState("");
   const [ncShowHash, setNcShowHash] = useState(false);
   const [ncShortcode, setNcShortcode] = useState(account?.ncba?.business_shortcode ?? "");
+  const [ncTill, setNcTill] = useState(account?.ncba?.till_number ?? "");
   const ncHasPassword = !!account?.ncba?.password_configured;
   const ncHasHash = !!account?.ncba?.hash_configured;
 
@@ -535,7 +537,7 @@ function AccountDialog({
   const ncba = !sidian && isNcbaMethod(method);
   /** The section is optional, but once any of it is filled (or already saved) every setting is needed. */
   const ncbaUsed =
-    ncba && (!!account?.ncba || [ncEndpoint, ncUser, ncPassword, ncHash, ncShortcode].some((v) => v.trim()));
+    ncba && (!!account?.ncba || [ncEndpoint, ncUser, ncPassword, ncHash, ncShortcode, ncTill].some((v) => v.trim()));
   const shape = sidian ? { numberLabel: "Account Number", bank: false, branch: false, paybill: false } : fieldsFor(method);
 
   const usersQuery = useQuery({
@@ -563,7 +565,7 @@ function AccountDialog({
           ? { endpoint: sdEndpoint.trim(), username: sdUser.trim(), password: sdPassword || null, business_shortcode: sdShortcode.trim() }
           : null,
         ncba: ncbaUsed
-          ? { endpoint: ncEndpoint.trim(), username: ncUser.trim(), password: ncPassword || null, hash: ncHash.trim() || null, business_shortcode: ncShortcode.trim() }
+          ? { endpoint: ncEndpoint.trim(), username: ncUser.trim(), password: ncPassword || null, hash: ncHash.trim() || null, business_shortcode: ncShortcode.trim(), till_number: ncTill.trim() || null }
           : null,
         bank_name: sidian ? "Sidian Bank" : shape.bank ? bankName.trim() || null : null,
         branch: shape.branch ? branch.trim() || null : null,
@@ -610,6 +612,7 @@ function AccountDialog({
       if (!ncHash.trim() && !ncHasHash) next["ncHash"] = "Hash is required";
       if (!ncShortcode.trim()) next["ncShortcode"] = "BusinessShortCode is required";
       else if (!/^\d{4,20}$/.test(ncShortcode.trim())) next["ncShortcode"] = "BusinessShortCode must be 4–20 digits";
+      if (ncTill.trim() && !/^\d{4,20}$/.test(ncTill.trim())) next["ncTill"] = "Till Number must be 4–20 digits";
     }
     if (shape.bank && !bankName.trim()) next["bank"] = "Bank name is required";
     setErrors(next);
@@ -807,6 +810,10 @@ function AccountDialog({
             </Field>
             <Field label="BusinessShortCode" id="nc-shortcode" error={errors["ncShortcode"]}>
               <input id="nc-shortcode" inputMode="numeric" value={ncShortcode} onChange={(e) => setNcShortcode(e.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+            </Field>
+            <Field label="Till Number (optional)" id="nc-till" error={errors["ncTill"]}>
+              <input id="nc-till" inputMode="numeric" value={ncTill} onChange={(e) => setNcTill(e.target.value)}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
             </Field>
           </div>
