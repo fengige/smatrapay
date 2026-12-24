@@ -118,9 +118,10 @@ function VendorPosPage() {
     onError: (err: Error) => toast.error(err.message || "Search failed"),
   });
 
+  const [saleSource, setSaleSource] = useState<"all" | "admin" | "vendor">("all");
   const recent = useQuery({
-    queryKey: ["vendor-pos-tokens", "paged", meter?.id ?? null, page, pageSize],
-    queryFn: () => runList({ data: { meter_id: meter?.id ?? null, page, page_size: pageSize } }),
+    queryKey: ["vendor-pos-tokens", "paged", meter?.id ?? null, saleSource, page, pageSize],
+    queryFn: () => runList({ data: { meter_id: meter?.id ?? null, source: saleSource, page, page_size: pageSize } }),
   });
   useEffect(() => {
     if (recent.data && recent.data.page !== page) changePage(recent.data.page);
@@ -555,6 +556,21 @@ function VendorPosPage() {
             <h2 className="text-sm font-bold">
               {meter ? `Recent sales — ${meter.meter_number}` : "Recent sales"}
             </h2>
+            <div role="group" aria-label="Filter sales by who issued them" className="inline-flex rounded-lg border border-border p-0.5">
+              {(["all", "admin", "vendor"] as const).map((sv) => (
+                <button
+                  key={sv}
+                  type="button"
+                  aria-pressed={saleSource === sv}
+                  onClick={() => { setSaleSource(sv); changePage(1); }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                    saleSource === sv ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {sv === "all" ? "All sources" : sv === "admin" ? "Admin Issued" : "Vendor Issued"}
+                </button>
+              ))}
+            </div>
             {selected.length > 0 && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{selected.length} selected</span>
