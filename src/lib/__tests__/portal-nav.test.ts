@@ -33,10 +33,11 @@ describe("admin sidebar", () => {
 });
 
 describe("resident sidebar", () => {
-  it("lists Insurance, Loans, Sacco and Pay-as-you-go under Financial Services", () => {
-    const group = navGroupsForRoles(["resident"]).find((g) => g.heading === "FINANCIAL SERVICES");
-    expect(group?.items.map((i) => i.label)).toEqual(["Insurance", "Loans", "Sacco", "Pay-as-you-go"]);
-    expect(group?.items.map((i) => i.to)).toEqual(["/resident/insurance", "/resident/loans", "/resident/sacco", "/resident/pay-as-you-go"]);
+  it("hides the Financial Services menu", () => {
+    const groups = navGroupsForRoles(["resident"]);
+    expect(groups.map((g) => g.heading)).not.toContain("FINANCIAL SERVICES");
+    const links = groups.flatMap((g) => g.items.map((i) => i.to));
+    for (const to of ["/resident/insurance", "/resident/loans", "/resident/sacco", "/resident/pay-as-you-go"]) expect(links).not.toContain(to);
   });
 });
 

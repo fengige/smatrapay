@@ -219,15 +219,6 @@ export function navGroupsForRoles(roles: string[]): NavGroup[] {
       },
       { heading: "SERVICES", items: [{ label: "Service Requests", icon: Wrench, to: "/resident/jobs" }] },
       {
-        heading: "FINANCIAL SERVICES",
-        items: [
-          { label: "Insurance", icon: ShieldCheck, to: "/resident/insurance" },
-          { label: "Loans", icon: BadgeDollarSign, to: "/resident/loans" },
-          { label: "Sacco", icon: Landmark, to: "/resident/sacco" },
-          { label: "Pay-as-you-go", icon: SunMedium, to: "/resident/pay-as-you-go" },
-        ],
-      },
-      {
         heading: "SUPPORT",
         items: [
           { label: "Resident Support", icon: Headset, to: "/resident/support" },
