@@ -45,6 +45,11 @@ describe("staff sidebars", () => {
   it.each(["admin", "vendor", "landlord"] as const)("hides the Financial Services menu for %s", (role) => {
     expect(navGroupsForRoles([role]).map((g) => g.heading)).not.toContain("FINANCIAL SERVICES");
   });
+  it("keeps Pay-as-you-go Management out of the administrator menu", () => {
+    const items = navGroupsForRoles(["admin"]).flatMap((g) => g.items);
+    expect(items.map((i) => i.to)).not.toContain("/pay-as-you-go");
+    expect(items.map((i) => i.label)).not.toContain("Pay-as-you-go Management");
+  });
   it("keeps the vendor financial pages out of the menu", () => {
     const links = navGroupsForRoles(["vendor"]).flatMap((g) => g.items.map((i) => i.to));
     for (const to of ["/vendor/insurance", "/vendor/loans", "/vendor/sacco", "/vendor/pay-as-you-go"]) expect(links).not.toContain(to);
