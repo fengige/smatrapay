@@ -598,7 +598,7 @@ function VendorPosPage() {
                       />
                     </th>
                     <th className="py-2 pr-4">When</th>
-                    <th className="py-2 pr-4">Meter</th>
+                    <th className="py-2 pr-4">Meter Number</th>
                     <th className="py-2 pr-4">Token</th>
                     <th className="py-2 pr-4">Units</th>
                     <th className="py-2 pr-4">Amount</th>

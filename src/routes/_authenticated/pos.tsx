@@ -645,6 +645,7 @@ function PosPage() {
                       />
                     </th>
                     <th className="py-2 pr-4">When</th>
+                    <th className="py-2 pr-4">Meter Number</th>
                     <th className="py-2 pr-4">Token</th>
                     <th className="py-2 pr-4">Units</th>
                     <th className="py-2 pr-4">Amount</th>
@@ -673,6 +674,7 @@ function PosPage() {
                           />
                         </td>
                         <td className="py-2 pr-4">{new Date(t.created_at).toLocaleString()}</td>
+                        <td className="py-2 pr-4">{t.meter_number}</td>
                         <td className="py-2 pr-4 font-mono text-xs">{t.token}</td>
                         <td className="py-2 pr-4">{t.units.toFixed(2)}</td>
                         <td className="py-2 pr-4">{money(t.amount)}</td>
