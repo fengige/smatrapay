@@ -31,6 +31,20 @@ function database(fail = false, dualRole = false) {
 }
 
 describe("paged token history", () => {
+  it("classifies issuers with the roles client, so a vendor who can read only their own role still sees admin-issued sales", async () => {
+    const { db } = database();
+    // What row-level security shows a vendor: no one else's roles.
+    const ownRolesOnly = { from: () => { const q: any = { select: () => q, in: () => q, order: () => q,
+      range: async () => ({ data: [{ user_id: "vendor-a", role: "vendor" }], error: null }) }; return q; } };
+    const { db: rolesDb } = database();
+    const blind = await readTokenHistoryPage(db, { page: 1, page_size: 20, source: "admin" }, "vendor-a", ownRolesOnly);
+    expect(blind.total).toBe(0);
+    const page = await readTokenHistoryPage(db, { page: 1, page_size: 20, source: "admin" }, "vendor-a", rolesDb);
+    expect(page.total).toBe(12);
+    expect(page.rows.every(r => r["issued_by"] === "admin-a")).toBe(true);
+    const own = await readTokenHistoryPage(db, { page: 1, page_size: 20, source: "vendor" }, "vendor-a", rolesDb);
+    expect(own.total).toBe(13);
+  });
   it("returns separate bounded pages and an exact total", async () => {
     const { db, ranges } = database();
     const first = await readTokenHistoryPage(db, { page: 1, page_size: 20 });

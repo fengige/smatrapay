@@ -5,6 +5,12 @@ export async function readTokenHistoryPage(
   supabase: any,
   input: { page: number; page_size: number; meter_id?: string | null | undefined; source?: "all" | "admin" | "vendor" | undefined },
   vendorId?: string,
+  /**
+   * Client used only to classify issuers by role. Row-level security lets a
+   * vendor read just their own roles, so vendor callers (already authorised)
+   * pass the service client here; token rows always come from `supabase`.
+   */
+  rolesDb: any = supabase,
 ): Promise<{ rows: Record<string, any>[]; total: number; page: number; page_size: number }> {
   if (vendorId && input.meter_id) {
     const { data: meter, error } = await supabase.from("meters").select("id")
@@ -21,7 +27,7 @@ export async function readTokenHistoryPage(
   if (input.source && input.source !== "all") {
     const roles: { user_id: string; role: string }[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await supabase.from("user_roles").select("user_id, role")
+      const { data, error } = await rolesDb.from("user_roles").select("user_id, role")
         .in("role", ["admin", "vendor"]).order("id").range(offset, offset + 999);
       if (error) throw new Error("Could not load token sources");
       roles.push(...(data ?? []));
@@ -41,7 +47,7 @@ export async function readTokenHistoryPage(
   if (error) throw new Error("Could not load token history");
   const total = count ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / input.page_size));
-  if (input.page > lastPage) return readTokenHistoryPage(supabase, { ...input, page: lastPage }, vendorId);
+  if (input.page > lastPage) return readTokenHistoryPage(supabase, { ...input, page: lastPage }, vendorId, rolesDb);
   // The ownership join is used only for filtering; don't return relationship metadata.
   return { rows: (rows ?? []).map(({ meters: _meters, ...row }: any) => row), total,
     page: input.page, page_size: input.page_size };

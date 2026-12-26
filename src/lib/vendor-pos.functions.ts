@@ -187,7 +187,9 @@ export const listVendorPosTokens = createServerFn({ method: "POST" })
     const { assertVendor } = await import("@/lib/vendor.server");
     const vendorId = await assertVendor(context as never);
     const { readTokenHistoryPage } = await import("@/lib/token-history.server");
-    const result = await readTokenHistoryPage(context.supabase, data, vendorId);
+    // Vendors cannot read other users' roles; the source filter needs them.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await readTokenHistoryPage(context.supabase, data, vendorId, supabaseAdmin);
     return { ...result, rows: await serialize(context.supabase, result.rows) };
   });
 

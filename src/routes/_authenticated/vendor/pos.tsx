@@ -599,7 +599,8 @@ function VendorPosPage() {
           ) : recent.isLoading ? (
             <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
           ) : recentRows.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">No sales recorded yet.</p>
+            <p className="mt-3 text-sm text-muted-foreground">{saleSource === "all" ? "No sales recorded yet."
+                : `No ${saleSource === "admin" ? "admin" : "vendor"}-issued sales found.`}</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
