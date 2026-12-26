@@ -60,6 +60,17 @@ export default function MetersScreen() {
             </Pressable>
           ))}
 
+          <Pressable accessibilityRole="button" accessibilityLabel="Token Checker, find a lost token" onPress={() => router.push("/mytokens")} className="min-h-[64px] flex-row items-center gap-item py-item active:opacity-60">
+            <View className="h-[44px] w-[44px] items-center justify-center rounded-control bg-primary/15">
+              <Icon name="magnifyingglass" color={c.primary} />
+            </View>
+            <View className="flex-1" style={{ gap: 2 }}>
+              <Text className="text-[17px] font-semibold">Token Checker</Text>
+              <Text className="text-[13px] text-muted-foreground">Lost a token? Find your last three by meter number.</Text>
+            </View>
+            <Icon name="chevron.right" size={16} />
+          </Pressable>
+
           {slip?.token ? (
             <>
               <SectionTitle>Your last token</SectionTitle>

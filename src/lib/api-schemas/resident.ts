@@ -65,6 +65,30 @@ export const UpdateProfileInput = z.object({
   name: z.string().trim().min(2).max(120), phone: z.string().trim().max(20).optional(), address: z.string().trim().max(250).optional(),
 });
 
+/** Token Checker: an exact meter number, checked first, then its three most recent tokens. */
+export const TokenCheckerInput = z.object({
+  meterNumber: z.string().trim().min(2, "Enter your full meter number.").max(64)
+    .regex(/^[a-zA-Z0-9-]+$/, "Use only letters, numbers and hyphens."),
+});
+export const CheckedMeterOutput = z.object({
+  meter: z.object({ meterNumber: z.string(), type: z.string() }).nullable(),
+  support: z.object({ email: z.string().nullable(), phone: z.string().nullable() }),
+});
+export const CheckedTokensOutput = z.object({
+  tokens: z.array(z.object({
+    date: when, property: z.string().nullable(), unit: z.string().nullable(), meterNumber: z.string(),
+    token: z.string().nullable(), units: z.number(), amount: z.number(), reference: z.string().nullable(), status: z.string(),
+  })),
+});
+type CheckedTokenLike = { date: string; property: string | null; unit: string | null; meter: string; token: string | null; units: number; amount: number; reference: string | null; status: string };
+/** At most three, and only the fields the checker shows. */
+export const toCheckedTokens = (rows: CheckedTokenLike[]) => ({
+  tokens: rows.slice(0, 3).map((r) => ({
+    date: new Date(r.date).toISOString(), property: r.property ?? null, unit: r.unit ?? null, meterNumber: r.meter,
+    token: r.token ?? null, units: Number(r.units ?? 0), amount: Number(r.amount ?? 0), reference: r.reference ?? null, status: String(r.status ?? ""),
+  })),
+});
+
 /** Database timestamps as the ISO form the contract promises. */
 export const iso = (value: string) => new Date(value).toISOString();
 export const isoOrNull = (value: string | null | undefined) => (value ? iso(value) : null);

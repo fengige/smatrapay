@@ -184,6 +184,7 @@ import { Route as ApiPublicResidentPurchasesRouteImport } from './routes/api/pub
 import { Route as ApiPublicResidentRequestsRouteImport } from './routes/api/public/resident/requests'
 import { Route as ApiPublicResidentSignInRouteImport } from './routes/api/public/resident/sign-in'
 import { Route as ApiPublicResidentSignOutRouteImport } from './routes/api/public/resident/sign-out'
+import { Route as ApiPublicResidentTokenCheckerRouteImport } from './routes/api/public/resident/token-checker'
 import { Route as ApiPublicSidianNotificationRouteImport } from './routes/api/public/sidian/notification'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -191,6 +192,7 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 import { Route as ApiPublicResidentChatsIdRouteImport } from './routes/api/public/resident/chats_.$id'
 import { Route as ApiPublicResidentPurchasesIdRouteImport } from './routes/api/public/resident/purchases_.$id'
 import { Route as ApiPublicResidentPurchasesQuoteRouteImport } from './routes/api/public/resident/purchases_.quote'
+import { Route as ApiPublicResidentTokenCheckerTokensRouteImport } from './routes/api/public/resident/token-checker_.tokens'
 import { Route as ApiPublicResidentChatMessagesIdReportRouteImport } from './routes/api/public/resident/chat-messages.$id.report'
 import { Route as ApiPublicResidentChatsIdMessagesRouteImport } from './routes/api/public/resident/chats_.$id.messages'
 import { Route as ApiPublicResidentChatsIdMuteRouteImport } from './routes/api/public/resident/chats_.$id.mute'
@@ -1213,6 +1215,12 @@ const ApiPublicResidentSignOutRoute =
     path: '/api/public/resident/sign-out',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicResidentTokenCheckerRoute =
+  ApiPublicResidentTokenCheckerRouteImport.update({
+    id: '/api/public/resident/token-checker',
+    path: '/api/public/resident/token-checker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSidianNotificationRoute =
   ApiPublicSidianNotificationRouteImport.update({
     id: '/api/public/sidian/notification',
@@ -1251,6 +1259,12 @@ const ApiPublicResidentPurchasesQuoteRoute =
   ApiPublicResidentPurchasesQuoteRouteImport.update({
     id: '/api/public/resident/purchases_/quote',
     path: '/api/public/resident/purchases/quote',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicResidentTokenCheckerTokensRoute =
+  ApiPublicResidentTokenCheckerTokensRouteImport.update({
+    id: '/api/public/resident/token-checker_/tokens',
+    path: '/api/public/resident/token-checker/tokens',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicResidentChatMessagesIdReportRoute =
@@ -1445,6 +1459,7 @@ export interface FileRoutesByFullPath {
   '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
   '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
   '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
+  '/api/public/resident/token-checker': typeof ApiPublicResidentTokenCheckerRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1466,6 +1481,7 @@ export interface FileRoutesByFullPath {
   '/api/public/resident/chats/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/token-checker/tokens': typeof ApiPublicResidentTokenCheckerTokensRoute
   '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
   '/api/public/resident/chats/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
   '/api/public/resident/chats/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
@@ -1625,6 +1641,7 @@ export interface FileRoutesByTo {
   '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
   '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
   '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
+  '/api/public/resident/token-checker': typeof ApiPublicResidentTokenCheckerRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1646,6 +1663,7 @@ export interface FileRoutesByTo {
   '/api/public/resident/chats/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/token-checker/tokens': typeof ApiPublicResidentTokenCheckerTokensRoute
   '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
   '/api/public/resident/chats/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
   '/api/public/resident/chats/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
@@ -1815,6 +1833,7 @@ export interface FileRoutesById {
   '/api/public/resident/requests': typeof ApiPublicResidentRequestsRoute
   '/api/public/resident/sign-in': typeof ApiPublicResidentSignInRoute
   '/api/public/resident/sign-out': typeof ApiPublicResidentSignOutRoute
+  '/api/public/resident/token-checker': typeof ApiPublicResidentTokenCheckerRoute
   '/api/public/sidian/notification': typeof ApiPublicSidianNotificationRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1836,6 +1855,7 @@ export interface FileRoutesById {
   '/api/public/resident/chats_/$id': typeof ApiPublicResidentChatsIdRouteWithChildren
   '/api/public/resident/purchases_/$id': typeof ApiPublicResidentPurchasesIdRouteWithChildren
   '/api/public/resident/purchases_/quote': typeof ApiPublicResidentPurchasesQuoteRoute
+  '/api/public/resident/token-checker_/tokens': typeof ApiPublicResidentTokenCheckerTokensRoute
   '/api/public/resident/chat-messages/$id/report': typeof ApiPublicResidentChatMessagesIdReportRoute
   '/api/public/resident/chats_/$id/messages': typeof ApiPublicResidentChatsIdMessagesRoute
   '/api/public/resident/chats_/$id/mute': typeof ApiPublicResidentChatsIdMuteRoute
@@ -2005,6 +2025,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/requests'
     | '/api/public/resident/sign-in'
     | '/api/public/resident/sign-out'
+    | '/api/public/resident/token-checker'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2026,6 +2047,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/chats/$id'
     | '/api/public/resident/purchases/$id'
     | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/token-checker/tokens'
     | '/api/public/resident/chat-messages/$id/report'
     | '/api/public/resident/chats/$id/messages'
     | '/api/public/resident/chats/$id/mute'
@@ -2185,6 +2207,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/requests'
     | '/api/public/resident/sign-in'
     | '/api/public/resident/sign-out'
+    | '/api/public/resident/token-checker'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2206,6 +2229,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/chats/$id'
     | '/api/public/resident/purchases/$id'
     | '/api/public/resident/purchases/quote'
+    | '/api/public/resident/token-checker/tokens'
     | '/api/public/resident/chat-messages/$id/report'
     | '/api/public/resident/chats/$id/messages'
     | '/api/public/resident/chats/$id/mute'
@@ -2374,6 +2398,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/requests'
     | '/api/public/resident/sign-in'
     | '/api/public/resident/sign-out'
+    | '/api/public/resident/token-checker'
     | '/api/public/sidian/notification'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2395,6 +2420,7 @@ export interface FileRouteTypes {
     | '/api/public/resident/chats_/$id'
     | '/api/public/resident/purchases_/$id'
     | '/api/public/resident/purchases_/quote'
+    | '/api/public/resident/token-checker_/tokens'
     | '/api/public/resident/chat-messages/$id/report'
     | '/api/public/resident/chats_/$id/messages'
     | '/api/public/resident/chats_/$id/mute'
@@ -2430,6 +2456,7 @@ export interface RootRouteChildren {
   ApiPublicResidentRequestsRoute: typeof ApiPublicResidentRequestsRoute
   ApiPublicResidentSignInRoute: typeof ApiPublicResidentSignInRoute
   ApiPublicResidentSignOutRoute: typeof ApiPublicResidentSignOutRoute
+  ApiPublicResidentTokenCheckerRoute: typeof ApiPublicResidentTokenCheckerRoute
   ApiPublicSidianNotificationRoute: typeof ApiPublicSidianNotificationRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -2437,6 +2464,7 @@ export interface RootRouteChildren {
   ApiPublicResidentChatsIdRoute: typeof ApiPublicResidentChatsIdRouteWithChildren
   ApiPublicResidentPurchasesIdRoute: typeof ApiPublicResidentPurchasesIdRouteWithChildren
   ApiPublicResidentPurchasesQuoteRoute: typeof ApiPublicResidentPurchasesQuoteRoute
+  ApiPublicResidentTokenCheckerTokensRoute: typeof ApiPublicResidentTokenCheckerTokensRoute
   ApiPublicResidentChatMessagesIdReportRoute: typeof ApiPublicResidentChatMessagesIdReportRoute
 }
 
@@ -3667,6 +3695,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicResidentSignOutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/resident/token-checker': {
+      id: '/api/public/resident/token-checker'
+      path: '/api/public/resident/token-checker'
+      fullPath: '/api/public/resident/token-checker'
+      preLoaderRoute: typeof ApiPublicResidentTokenCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sidian/notification': {
       id: '/api/public/sidian/notification'
       path: '/api/public/sidian/notification'
@@ -3714,6 +3749,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/resident/purchases/quote'
       fullPath: '/api/public/resident/purchases/quote'
       preLoaderRoute: typeof ApiPublicResidentPurchasesQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/resident/token-checker_/tokens': {
+      id: '/api/public/resident/token-checker_/tokens'
+      path: '/api/public/resident/token-checker/tokens'
+      fullPath: '/api/public/resident/token-checker/tokens'
+      preLoaderRoute: typeof ApiPublicResidentTokenCheckerTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/resident/chat-messages/$id/report': {
@@ -4245,6 +4287,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResidentRequestsRoute: ApiPublicResidentRequestsRoute,
   ApiPublicResidentSignInRoute: ApiPublicResidentSignInRoute,
   ApiPublicResidentSignOutRoute: ApiPublicResidentSignOutRoute,
+  ApiPublicResidentTokenCheckerRoute: ApiPublicResidentTokenCheckerRoute,
   ApiPublicSidianNotificationRoute: ApiPublicSidianNotificationRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
@@ -4253,6 +4296,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResidentPurchasesIdRoute:
     ApiPublicResidentPurchasesIdRouteWithChildren,
   ApiPublicResidentPurchasesQuoteRoute: ApiPublicResidentPurchasesQuoteRoute,
+  ApiPublicResidentTokenCheckerTokensRoute:
+    ApiPublicResidentTokenCheckerTokensRoute,
   ApiPublicResidentChatMessagesIdReportRoute:
     ApiPublicResidentChatMessagesIdReportRoute,
 }

@@ -97,6 +97,7 @@ export default function RootLayout() {
                       <Stack.Protected guard={signedIn}>
                         <Stack.Screen name="(tabs)" />
                         <Stack.Screen name="buy" options={{ headerShown: true, title: "Buy tokens", headerBackTitle: "Back" }} />
+                        <Stack.Screen name="mytokens" options={{ headerShown: true, title: "Token Checker", headerBackTitle: "Back" }} />
                         <Stack.Screen name="purchase/[id]" options={{ headerShown: true, title: "Payment", headerBackTitle: "Back" }} />
                         <Stack.Screen name="new-request" options={{ headerShown: true, title: "New request", headerBackTitle: "Back" }} />
                         <Stack.Screen name="notifications" options={{ headerShown: true, title: "Notifications", headerBackTitle: "Back" }} />

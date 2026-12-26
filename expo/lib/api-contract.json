@@ -43,6 +43,92 @@
       }
     },
     {
+      "name": "checkTokenMeter",
+      "method": "POST",
+      "path": "/api/public/resident/token-checker",
+      "file": "src/routes/api/public/resident/token-checker.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meterNumber": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9-]+$"
+          }
+        },
+        "required": [
+          "meterNumber"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "meterNumber": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "meterNumber",
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "phone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "meter",
+          "support"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createResidentRequest",
       "method": "POST",
       "path": "/api/public/resident/requests",
@@ -664,6 +750,115 @@
           "error",
           "phone",
           "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listCheckedTokens",
+      "method": "POST",
+      "path": "/api/public/resident/token-checker/tokens",
+      "file": "src/routes/api/public/resident/token-checker_.tokens.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "meterNumber": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9-]+$"
+          }
+        },
+        "required": [
+          "meterNumber"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "property": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meterNumber": {
+                  "type": "string"
+                },
+                "token": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "units": {
+                  "type": "number"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "reference": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "property",
+                "unit",
+                "meterNumber",
+                "token",
+                "units",
+                "amount",
+                "reference",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tokens"
         ],
         "additionalProperties": false
       }
@@ -1569,15 +1764,17 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/resident-chat.ts": "sha256:3062f2479323e2789ffd0a2eef5e1fb28498763056b0695f290e6981dc123ab2",
-    "src/lib/api-schemas/resident.ts": "sha256:106938766d3a6010d406a04d5668ae2aa0a904711781195bea4c5ed4997cf419",
+    "src/lib/api-schemas/resident.ts": "sha256:c64cefed90a28181226ed2b733ae4f5eb70d81fc2565a66191f8545f10d6e563",
     "src/lib/ncba.server.ts": "sha256:231ba86465a4ff4c5d203034195add9822eaa83121d7096e6c776c8f622a0f71",
     "src/lib/payg-payment.server.ts": "sha256:fd57de79b845e8a42d9502b2c05447bf0d63615fd40a0a16a33fc851ba4b97d9",
     "src/lib/resident-api.server.ts": "sha256:3578d3773389005d654dc6fd9f7a4ae314c4da5c1e4da157c5312b75e865fc4e",
     "src/lib/resident-chat.server.ts": "sha256:9edff7c3cb52bbff83e51a560e22852012803743315c6fef013a4658c75f22f4",
+    "src/lib/resident-phone.ts": "sha256:a77c2f7fecb475dc4688bbe823b786218452f9c8822babc66a6f576e305f2aa3",
     "src/lib/resident-portal.server.ts": "sha256:1591cfd55df203b25d7fc0660bf4e48103a0bf3d6653e3bc6d78500ad7de3f51",
     "src/lib/resident-purchase.server.ts": "sha256:e7e6f47719636c10bb5cd7d3f4abfb8bf23d1c63bbcf3654b2b5722f675e8ff4",
     "src/lib/sidian.server.ts": "sha256:7dda2599bab8a53ca5dc63d3bf35dfe4faa10851d1d760c41bae424b920d15ed",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/token-checker.server.ts": "sha256:bae979ebe2a8512b622c87e326db7a69732926f08b0f9cd04564168a46d2b456",
     "src/routes/api/public/hooks/ncba-retry-drain.ts": "sha256:0e02b68e12d5e649e4c3eea48dcfa35f6c47e27c6a6c18a18a5e46658d6439c2",
     "src/routes/api/public/mpesa/b2c-result.ts": "sha256:a95a1943d5149db6e7f14fc3d4d9f57ab569cf5a93e02a613090fc1f6b41c661",
     "src/routes/api/public/mpesa/b2c-timeout.ts": "sha256:cd819fe124f47d49a700a669b64ed606d12c68c7ecbbc7c86a0a5df6df0fb133",
@@ -1603,6 +1800,8 @@
     "src/routes/api/public/resident/requests.ts": "sha256:1c0ea06d29234e5d88d59f05f628f1b74991ec107b2869a2320be6445f9261cd",
     "src/routes/api/public/resident/sign-in.ts": "sha256:83ad4b362912a5fe6f937694cad2a47b2db21c4f43892a6a9816d5bfb59d3391",
     "src/routes/api/public/resident/sign-out.ts": "sha256:8a7541936098074d3b7223d625eeed0396ea66bee7010fee3e3993759fa5a0f2",
+    "src/routes/api/public/resident/token-checker.ts": "sha256:4e9bcac09e8972b023ec6d232960383c5ec821d7adf0c7c0684b33c5f7f6206c",
+    "src/routes/api/public/resident/token-checker_.tokens.ts": "sha256:4eaec189908a826a5a272971236b28d51624d2d7983e785839660ad55636746b",
     "src/routes/api/public/sidian/notification.ts": "sha256:a453608a68e54e8c92aaaf5412a20a188ef46f8cc530fe62705211a9b92db93a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }

@@ -17,6 +17,23 @@ export function blockResidentChatMember(input: BlockResidentChatMemberInput): Pr
   return api.post<BlockResidentChatMemberOutput>(`/api/public/resident/chat-blocks`, input);
 }
 
+export interface CheckTokenMeterInput {
+  meterNumber: string;
+}
+export interface CheckTokenMeterOutput {
+  meter: {
+    meterNumber: string;
+    type: string;
+  } | null;
+  support: {
+    email: string | null;
+    phone: string | null;
+  };
+}
+export function checkTokenMeter(input: CheckTokenMeterInput): Promise<CheckTokenMeterOutput> {
+  return api.post<CheckTokenMeterOutput>(`/api/public/resident/token-checker`, input);
+}
+
 export interface CreateResidentRequestInput {
   meterId: string;
   issueType: string;
@@ -133,6 +150,26 @@ export interface GetResidentPurchaseOutput {
 export function getResidentPurchase(input: GetResidentPurchaseInput): Promise<GetResidentPurchaseOutput> {
   const { id, ...rest } = input;
   return api.get<GetResidentPurchaseOutput>(`/api/public/resident/purchases/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListCheckedTokensInput {
+  meterNumber: string;
+}
+export interface ListCheckedTokensOutput {
+  tokens: {
+    date: string;
+    property: string | null;
+    unit: string | null;
+    meterNumber: string;
+    token: string | null;
+    units: number;
+    amount: number;
+    reference: string | null;
+    status: string;
+  }[];
+}
+export function listCheckedTokens(input: ListCheckedTokensInput): Promise<ListCheckedTokensOutput> {
+  return api.post<ListCheckedTokensOutput>(`/api/public/resident/token-checker/tokens`, input);
 }
 
 export interface ListResidentChatsOutput {
